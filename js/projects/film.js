@@ -219,11 +219,11 @@ function Film() {
   const { number, playing, started, ended } = state, scene = scenes[number], [, by, licence, file] = scene.photos[scene.shot - 1];
   return html`
     <div className=${`film${ended ? ' ended' : ''}`} ref=${box}>
-      <canvas ref=${canvas} role="button" tabIndex="0" aria-label=${`${playing ? 'Pause' : 'Play'} the film: a flight through twelve places in Riyadh`} onClick=${() => film.current.toggle()}
+      <canvas ref=${canvas} role="button" tabIndex="0" aria-label=${t(playing ? 'Pause the film: a flight through twelve places in Riyadh' : 'Play the film: a flight through twelve places in Riyadh')} onClick=${() => film.current.toggle()}
         onKeyDown=${event => { if (event.key === ' ' || event.key === 'Enter') { event.preventDefault(); film.current.toggle(); } }}></canvas>
-      <p className="film-name" ref=${caption} aria-hidden="true">${scene.name}</p>
-      <a className="photo-by" href=${'https://commons.wikimedia.org/wiki/File:' + encodeURIComponent(file.replaceAll(' ', '_'))} target="_blank" rel="noopener">Photo: ${by}, ${licence}</a>
-      ${!playing && html`<button type="button" tabIndex="-1" aria-hidden="true" className="film-start" onClick=${() => film.current.toggle()}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" /></svg>${ended ? 'Play again' : started ? 'Play' : 'Play the film'}</button>`}
+      <p className="film-name" ref=${caption} aria-hidden="true">${t(scene.name)}</p>
+      <a className="photo-by" href=${'https://commons.wikimedia.org/wiki/File:' + encodeURIComponent(file.replaceAll(' ', '_'))} target="_blank" rel="noopener">${t('Photo: {0}, {1}', by, licence)}</a>
+      ${!playing && html`<button type="button" tabIndex="-1" aria-hidden="true" className="film-start" onClick=${() => film.current.toggle()}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" /></svg>${t(ended ? 'Play again' : started ? 'Play' : 'Play the film')}</button>`}
     </div>`;
 }
 

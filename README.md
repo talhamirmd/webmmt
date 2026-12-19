@@ -6,6 +6,15 @@ A portfolio website with three projects that visitors can really use: a delivery
 
 Double-click `index.html`. There is nothing to install or build.
 
+## English and Arabic
+
+The button in the menu switches the whole site between English and Arabic, and the browser remembers the choice. A link that ends with `?lang=ar` opens the site in Arabic.
+
+- **The English text** stays where it was: in `index.html` and in the scripts.
+- **The Arabic text** is the list in `js/arabic.js`, with the English on the left and the Arabic on the right. If you change an English text, change it in that list as well. A text that is not in the list stays English.
+- **From right to left:** `css/arabic.css`. Maps, charts, time lines and the invoice itself stay from left to right.
+- **What stays English:** names of companies and certificates, the pictures of the projects on the home page, small street names in the route planner (the map has them only in English), and the test page.
+
 ## The three projects
 
 Everything runs in the browser, without a server. The streets of Riyadh are real. The deliveries, the shops and the sales are made up.
@@ -60,6 +69,8 @@ Twelve places to see in Riyadh, with 24 photos. Click a photo or a picture on th
 | `css/style.css` | The look of the site: colours, lettering, sizes, phones |
 | `css/projects.css` | The look of the three projects |
 | `css/ai.css` | The look of the page With AI |
+| `css/arabic.css` | The site from right to left, and the language button |
+| `js/arabic.js` | Every text in Arabic |
 | `js/site.js` | Everything that moves: pictures that drift away as you scroll, pages that slide and grow when you click |
 | `js/projects/` | The three projects: `routes.js`, `invoices.js` with `qr.js`, and `sales.js`. The streets are in `riyadh.js` |
 | `js/projects/explore.js` | The page With AI: photos, map and day out. The places, texts and map are in `places.js` |

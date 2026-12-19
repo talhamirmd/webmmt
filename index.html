@@ -9,9 +9,25 @@
 <link rel="stylesheet" href="css/style.css">
 <link rel="stylesheet" href="css/projects.css">
 <link rel="stylesheet" href="css/ai.css">
+<link rel="stylesheet" href="css/arabic.css">
 <!-- "live" switches the movement on. Visitors who turned animations off on their device get a still page. -->
 <script>if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.className = 'live intro';</script>
+<!-- English or Arabic: what the address says (?lang=ar), or else what was chosen last time. "turning" hides the page until arabic.js has translated it. -->
+<script>
+{
+  const page = document.documentElement;
+  let language = new URLSearchParams(location.search).get('lang');
+  try { language ||= localStorage.getItem('lang'); } catch { /* the browser doesn't keep anything */ }
+  if (language === 'ar') {
+    page.lang = 'ar';
+    page.dir = 'rtl';
+    page.classList.add('turning');
+    setTimeout(() => page.classList.remove('turning'), 3000);
+  }
+}
+</script>
 <!-- React and htm: the libraries for the three projects. They are in this folder, so nothing has to be installed. -->
+<script src="js/arabic.js" defer></script>
 <script src="js/react/react.js" defer></script>
 <script src="js/react/react-dom.js" defer></script>
 <script src="js/react/htm.js" defer></script>
@@ -39,6 +55,7 @@
     <a href="#ai">With AI</a>
     <a class="btn" href="#contact">Say hello</a>
   </nav>
+  <button class="lang" type="button" lang="ar">العربية</button>
 </header>
 
 <!-- ============ HOME ============ -->

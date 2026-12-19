@@ -32,6 +32,7 @@ const make = (tag, className) => {
 const markCurrent = (el, yes) => yes ? el.setAttribute('aria-current', 'true') : el.removeAttribute('aria-current');
 
 const live = document.documentElement.classList.contains('live');   // false = the visitor turned animations off
+const mirror = document.documentElement.dir === 'rtl' ? -1 : 1;         // the Arabic site is laid out from right to left, so things also move the other way
 const touch = matchMedia('(pointer: coarse)').matches;              // phones and tablets
 const home = find('[data-page="home"]');
 let page = home;                                                    // the page that is showing now
@@ -42,7 +43,7 @@ let page = home;                                                    // the page 
 // A browser window around the picture of every project
 for (const win of findAll('.window')) {
   const bar = make('div', 'bar'), view = make('div', 'view');
-  bar.innerHTML = '<i></i><i></i><i></i><span class="hint">Hover to scroll</span>';
+  bar.innerHTML = '<i></i><i></i><i></i><span class="hint">' + t('Hover to scroll') + '</span>';
   view.append(...win.childNodes);
   win.append(bar, view);
 }
@@ -85,9 +86,9 @@ const scenes = {
       const p = limit(gone / (height * .8));
       const k = parseFloat(find('.stack', section).style.getPropertyValue('--k')) || 1;
       layers.forEach((layer, i) => {
-        const t = between(p, i * .06, .86 + i * .06), [x, y, turn] = ways[i];
-        layer.style.transform = `translate(${x * t * t * innerWidth / k}px, ${y * t * t * screen / k}px) rotate(${turn * t}deg)`;
-        layer.style.opacity = 1 - between(t, .55, 1);
+        const part = between(p, i * .06, .86 + i * .06), [x, y, turn] = ways[i];
+        layer.style.transform = `translate(${mirror * x * part * part * innerWidth / k}px, ${y * part * part * screen / k}px) rotate(${turn * part}deg)`;
+        layer.style.opacity = 1 - between(part, .55, 1);
       });
       lines.style.opacity = ground.style.opacity = p > .01 ? 1 - between(p, 0, .2) : '';
     };
@@ -107,7 +108,7 @@ const scenes = {
       const p = limit((gone + screen) / screen);
       layers.forEach((layer, i) => {
         const left = 1 - between(p, .3 + i * .12, .66 + i * .12), [x, y, turn] = ways[i];   // 1 = far away, 0 = in place
-        layer.style.transform = `translate(${x * left * left * innerWidth}px, ${y * left * left * screen}px) rotate(${turn * left}deg)`;
+        layer.style.transform = `translate(${mirror * x * left * left * innerWidth}px, ${y * left * left * screen}px) rotate(${turn * left}deg)`;
         layer.style.opacity = 1 - between(left, .55, 1);
       });
     };
@@ -144,7 +145,7 @@ function measure() {
     list.push(screen => {
       const spot = (middle - y) / screen;                               // 1 = bottom of the screen, 0 = top
       const come = 1 - between(spot, 1.25, .85), leave = between(spot, .3, -.12);
-      el.style.transform = `translate(${x * leave * innerWidth}px, ${down * leave * screen + come * rise}px) rotate(${turn * leave}deg) scale(${1 - leave * .12})`;
+      el.style.transform = `translate(${mirror * x * leave * innerWidth}px, ${down * leave * screen + come * rise}px) rotate(${mirror * turn * leave}deg) scale(${1 - leave * .12})`;
       el.style.opacity = 1 - between(leave, .35, 1);
     });
   }
@@ -202,7 +203,7 @@ function show(name, options = {}) {
   y = scrollY;
   draw();
   place = name;
-  document.title = next === home ? homeTitle : `${find('h1', next).textContent}, Mir Mohammed Talha`;
+  document.title = next === home ? homeTitle : `${find('h1', next).textContent}${t(', ')}${t('Mir Mohammed Talha')}`;
   return find('h1, h2', section || next);
 }
 
@@ -312,7 +313,7 @@ async function travel(name, options = {}) {
     const colourOf = aPage => aPage.style.getPropertyValue('--p');
     if (opened) await zoom(to, from, opened, colourOf(page), true);
     else if (closing) await zoom(from, to, photo(closing), colourOf(oldPage), false);
-    else await slide(from, to, order.indexOf(name) >= order.indexOf(before) ? 1 : -1);
+    else await slide(from, to, order.indexOf(name) >= order.indexOf(before) ? mirror : -mirror);
   } finally {
     desk.remove();
     holdPage(false);
@@ -355,7 +356,7 @@ addEventListener('keydown', event => { if (event.key === 'Escape') closeMenu(); 
 // Phones can't hover, so there a button scrolls the picture (also for visitors who turned animations off)
 for (const button of findAll('.look')) button.addEventListener('click', () => {
   const down = find('.window', button.closest('.proj')).classList.toggle('gliding');
-  button.textContent = down ? 'Back to the top' : 'Scroll the picture';
+  button.textContent = t(down ? 'Back to the top' : 'Scroll the picture');
 });
 
 // Click the layers: they fit together or come apart
@@ -390,8 +391,8 @@ find('.close').addEventListener('click', () => find('.board').classList.remove('
 // Email: copy it and say so
 const email = find('.email'), copied = find('.copied');
 email.addEventListener('click', async () => {
-  let text = 'Copied';
-  try { await navigator.clipboard.writeText(email.dataset.copy); } catch { text = 'Please copy it by hand'; }
+  let text = t('Copied');
+  try { await navigator.clipboard.writeText(email.dataset.copy); } catch { text = t('Please copy it by hand'); }
   copied.textContent = text;
   copied.classList.remove('stamp');
   void copied.offsetWidth;
@@ -401,7 +402,7 @@ email.addEventListener('click', async () => {
 if (live && !touch) {
   // A small label next to the mouse says what a click on a picture does, and the layers drift a little
   const follow = make('div', 'follow');
-  follow.textContent = 'Open and try it';
+  follow.textContent = t('Open and try it');
   follow.setAttribute('aria-hidden', 'true');
   document.body.append(follow);
   addEventListener('pointermove', event => {

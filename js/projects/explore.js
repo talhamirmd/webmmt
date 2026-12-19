@@ -111,8 +111,8 @@ function CityMap({ chosen, visible, day, choose }) {
             <img src=${picture(id, 'small')} alt="" />
             ${day.includes(id) && html`<b>${day.indexOf(id) + 1}</b>`}
           </button>`)}
-        <span className=${`spot-name${named.y > height - 80 ? ' above' : ''}`} aria-hidden="true" style=${{ left: Math.max(100, Math.min(width - 100, named.x)), top: named.y }}>${spotOf(named.id).name}${named.away && html`<small>${named.away}</small>`}</span>`}
-      <a className="town-credit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>
+        <span className=${`spot-name${named.y > height - 80 ? ' above' : ''}`} aria-hidden="true" style=${{ left: Math.max(100, Math.min(width - 100, named.x)), top: named.y }}>${t(spotOf(named.id).name)}${named.away && html`<small>${t(named.away)}</small>`}</span>`}
+      <a className="town-credit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">${t('© OpenStreetMap contributors')}</a>
     </div>`;
 }
 
@@ -134,47 +134,47 @@ function Explore() {
   const [alt, by, licence, file] = spot.photos[shot], planned = day.includes(chosen), full = day.length >= mostStops;
 
   return html`
-    <div className="switch kinds" role="group" aria-label="Show">
-      ${kinds.map(([name, text]) => html`<button key=${name} type="button" aria-pressed=${kind === name} onClick=${() => pickKind(name)}>${text}</button>`)}
+    <div className="switch kinds" role="group" aria-label=${t('Show')}>
+      ${kinds.map(([name, text]) => html`<button key=${name} type="button" aria-pressed=${kind === name} onClick=${() => pickKind(name)}>${t(text)}</button>`)}
     </div>
     <div className="explore" ref=${stage}>
-      <section className="scene" aria-label="The chosen place">
-        <${Photo} src=${picture(chosen, shot + 1)} alt=${alt} />
+      <section className="scene" aria-label=${t('The chosen place')}>
+        <${Photo} src=${picture(chosen, shot + 1)} alt=${t(alt)} />
         <div className="scene-top">
           <div className="arrows">
-            <button type="button" aria-label="Previous place" onClick=${() => step(-1)}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg></button>
-            <button type="button" aria-label="Next place" onClick=${() => step(1)}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg></button>
+            <button type="button" aria-label=${t('Previous place')} onClick=${() => step(-1)}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg></button>
+            <button type="button" aria-label=${t('Next place')} onClick=${() => step(1)}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg></button>
           </div>
-          <a className="photo-by" href=${'https://commons.wikimedia.org/wiki/File:' + encodeURIComponent(file.replaceAll(' ', '_'))} target="_blank" rel="noopener">Photo: ${by}, ${licence}</a>
+          <a className="photo-by" href=${'https://commons.wikimedia.org/wiki/File:' + encodeURIComponent(file.replaceAll(' ', '_'))} target="_blank" rel="noopener">${t('Photo: {0}, {1}', by, licence)}</a>
         </div>
         <div className="scene-text">
-          ${spot.photos.length > 1 && html`<div className="shots">${spot.photos.map(([text], i) => html`<button key=${i} type="button" aria-label=${`Photo ${i + 1}: ${text}`} aria-pressed=${i === shot} onClick=${() => setShot(i)}><i></i></button>`)}</div>`}
+          ${spot.photos.length > 1 && html`<div className="shots">${spot.photos.map(([text], i) => html`<button key=${i} type="button" aria-label=${t('Photo {0}: {1}', i + 1, t(text))} aria-pressed=${i === shot} onClick=${() => setShot(i)}><i></i></button>`)}</div>`}
           <div aria-live="polite">
-            <h2>${spot.name}</h2>
-            <p>${spot.text}</p>
-            <p className="todo">${spot.todo}</p>
+            <h2>${t(spot.name)}</h2>
+            <p>${t(spot.text)}</p>
+            <p className="todo">${t(spot.todo)}</p>
           </div>
-          <dl><div><dt>Best time</dt><dd>${spot.best}</dd></div><div><dt>How long</dt><dd>${spot.long}</dd></div></dl>
+          <dl><div><dt>${t('Best time')}</dt><dd>${t(spot.best)}</dd></div><div><dt>${t('How long')}</dt><dd>${t(spot.long)}</dd></div></dl>
           <div className="actions">
-            <a className="btn" href=${directions([chosen])} target="_blank" rel="noopener">Directions</a>
-            ${spot.away ? html`<span className="own-trip">This is a trip of its own</span>` : html`<button type="button" className="btn btn-plain" disabled=${!planned && full} onClick=${() => toggle(chosen)}>${planned ? 'Remove from my day' : full ? 'Your day is full' : 'Add to my day'}</button>`}
+            <a className="btn" href=${directions([chosen])} target="_blank" rel="noopener">${t('Directions')}</a>
+            ${spot.away ? html`<span className="own-trip">${t('This is a trip of its own')}</span>` : html`<button type="button" className="btn btn-plain" disabled=${!planned && full} onClick=${() => toggle(chosen)}>${t(planned ? 'Remove from my day' : full ? 'Your day is full' : 'Add to my day')}</button>`}
           </div>
         </div>
       </section>
       <${CityMap} chosen=${chosen} visible=${visible} day=${day} choose=${choose} />
     </div>
-    <section className="my-day" aria-label="My day">
-          <h3>My day</h3>
+    <section className="my-day" aria-label=${t('My day')}>
+          <h3>${t('My day')}</h3>
           ${day.length ? html`
-            <ol>${day.map(id => html`<li key=${id}><button type="button" onClick=${() => choose(id)}>${spotOf(id).name}</button><button type="button" className="remove" aria-label=${`Remove ${spotOf(id).name}`} onClick=${event => { passFocus(event, event.currentTarget.closest('li')); toggle(id); }}>×</button></li>`)}</ol>
-            <a className="btn" href=${directions(day)} target="_blank" rel="noopener">Open in Google Maps</a>
-            <button type="button" className="text-btn" onClick=${() => setDay([])}>Clear</button>` : html`
-            <p>Add places, and they are put in a good order. Or start with an idea:</p>
-            <div className="ideas">${ideas.map(([name, ids]) => html`<button key=${name} type="button" onClick=${() => start(ids)}>${name}</button>`)}</div>`}
+            <ol>${day.map(id => html`<li key=${id}><button type="button" onClick=${() => choose(id)}>${t(spotOf(id).name)}</button><button type="button" className="remove" aria-label=${t('Remove {0}', t(spotOf(id).name))} onClick=${event => { passFocus(event, event.currentTarget.closest('li')); toggle(id); }}>×</button></li>`)}</ol>
+            <a className="btn" href=${directions(day)} target="_blank" rel="noopener">${t('Open in Google Maps')}</a>
+            <button type="button" className="text-btn" onClick=${() => setDay([])}>${t('Clear')}</button>` : html`
+            <p>${t('Add places, and they are put in a good order. Or start with an idea:')}</p>
+            <div className="ideas">${ideas.map(([name, ids]) => html`<button key=${name} type="button" onClick=${() => start(ids)}>${t(name)}</button>`)}</div>`}
     </section>
     <ul className="cards">
       ${list.map(({ id, name }) => html`
-        <li key=${id}><button type="button" aria-pressed=${id === chosen} onClick=${() => fromCard(id)}><span><img src=${picture(id, 'small')} width="480" height="360" alt="" loading="lazy" /></span>${name}</button></li>`)}
+        <li key=${id}><button type="button" aria-pressed=${id === chosen} onClick=${() => fromCard(id)}><span><img src=${picture(id, 'small')} width="480" height="360" alt="" loading="lazy" /></span>${t(name)}</button></li>`)}
     </ul>`;
 }
 

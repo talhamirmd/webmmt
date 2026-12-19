@@ -101,10 +101,10 @@ function streetName(crossing) {
       if (streets[along[w]].name) names.push(streets[along[w]]);
       seen.add(goesTo[w]);
     }
-    if (names.length) return (here === crossing ? '' : 'Near ') + names.sort((a, b) => b.kind - a.kind)[0].name;       // the smallest street says best where you are
+    if (names.length) { const name = t(names.sort((a, b) => b.kind - a.kind)[0].name); return here === crossing ? name : t('Near {0}', name); }       // the smallest street says best where you are
     if (seen.size > 400) break;
   }
-  return 'Street without a name';
+  return t('Street without a name');
 }
 
 
@@ -383,8 +383,8 @@ function drawNames(canvas, view) {
   };
   pen.textAlign = 'center';
   pen.textBaseline = 'middle';
-  for (const [text, mx, my, turn] of riyadh.roads) write(text, mx, my, turn, `600 ${small ? 9.5 : 10.5}px "Schibsted Grotesk", sans-serif`, '#6a6f78');
-  for (const [text, mx, my] of riyadh.districts) write(text, mx, my, 0, `700 ${small ? 11 : 13}px "Schibsted Grotesk", sans-serif`, '#8a8e95');
+  for (const [text, mx, my, turn] of riyadh.roads) write(t(text), mx, my, turn, `600 ${small ? 9.5 : 10.5}px "Schibsted Grotesk", "Plex Arabic", sans-serif`, '#6a6f78');
+  for (const [text, mx, my] of riyadh.districts) write(t(text), mx, my, 0, `700 ${small ? 11 : 13}px "Schibsted Grotesk", "Plex Arabic", sans-serif`, '#8a8e95');
   for (const [text, mx, my] of riyadh.sights) {
     const x = (mx - view.left) * view.scale, y = (my - view.top) * view.scale;
     pen.setTransform(sharp, 0, 0, sharp, 0, 0);
@@ -392,7 +392,7 @@ function drawNames(canvas, view) {
     pen.beginPath();
     pen.arc(x, y, 3, 0, 7);
     pen.fill();
-    write(text, mx, my + 13 / view.scale, 0, `600 ${small ? 10 : 11.5}px "Schibsted Grotesk", sans-serif`, '#3c4048');
+    write(t(text), mx, my + 13 / view.scale, 0, `600 ${small ? 10 : 11.5}px "Schibsted Grotesk", "Plex Arabic", sans-serif`, '#3c4048');
   }
 }
 
@@ -454,10 +454,10 @@ const makeStop = crossing => ({ id: nextId++, crossing, name: streetName(crossin
 
 const clockText = seconds => { const minutes = Math.round(8 * 60 + seconds / 60); return String(Math.floor(minutes / 60)).padStart(2, '0') + ':' + String(minutes % 60).padStart(2, '0'); };
 const Time = ({ at }) => html`<time><${Num}>${clockText(at)}<//></time>`;
-const longText = seconds => { const minutes = Math.round(seconds / 60), hours = Math.floor(minutes / 60); return (hours ? hours + ' h ' : '') + (hours ? String(minutes % 60).padStart(2, '0') : minutes) + ' min'; };
-const kmText = metres => (metres / 1000).toFixed(metres < 9950 ? 1 : 0) + ' km';
-const inWords = new Intl.NumberFormat('en', { notation: 'compact', compactDisplay: 'long', maximumSignificantDigits: 3 });
-const bigNumber = n => n < 1e6 ? n.toLocaleString('en') : n < 1e15 ? inWords.format(n) : inWords.format(n / 1e9) + ' billion';       // nobody counts in quadrillions
+const longText = seconds => { const minutes = Math.round(seconds / 60), hours = Math.floor(minutes / 60); return hours ? t('{0} h {1} min', hours, String(minutes % 60).padStart(2, '0')) : t('{0} min', minutes); };
+const kmText = metres => t('{0} km', (metres / 1000).toFixed(metres < 9950 ? 1 : 0));
+const inWords = new Intl.NumberFormat(numberLanguage, { notation: 'compact', compactDisplay: 'long', maximumSignificantDigits: 3 });
+const bigNumber = n => n < 1e6 ? n.toLocaleString('en') : n < 1e15 ? inWords.format(n) : t('{0} billion', inWords.format(n / 1e9));       // nobody counts in quadrillions
 const ordersOf = n => n < 2 ? 1 : n * ordersOf(n - 1);                     // 12 deliveries: 12 x 11 x 10 x 9 ...
 
 
@@ -465,7 +465,7 @@ const ordersOf = n => n < 2 ? 1 : n * ordersOf(n - 1);                     // 12
 const Picture = memo(({ draw, view }) => {
   const canvas = useRef();
   const [font, setFont] = useState(false);                                 // the names need the typeface of the site, which may arrive a moment later
-  useEffect(() => { if (draw === drawNames) document.fonts.load('600 12px "Schibsted Grotesk"').then(() => setFont(true)); }, []);
+  useEffect(() => { if (draw === drawNames) Promise.all([document.fonts.load('600 12px "Schibsted Grotesk"'), inArabic && document.fonts.load('600 12px "Plex Arabic"', 'ع')]).then(() => setFont(true)); }, []);
   useLayoutEffect(() => { draw(canvas.current, view); }, [view, font]);
   return html`<canvas ref=${canvas} aria-hidden="true" />`;
 });
@@ -486,12 +486,12 @@ const Sheets = memo(({ trips, chosen, choose, remove }) => html`
   <div className="sheets">
     ${trips.map((trip, van) => html`
       <section key=${van} style=${{ '--van': colours[van] }}>
-        <h3>Van ${van + 1}</h3>
-        <p>${trip.visits.length ? `${kmText(trip.metres)}, back at ${clockText(trip.end)}` : 'Stays at the warehouse'}</p>
+        <h3>${t('Van {0}', van + 1)}</h3>
+        <p>${trip.visits.length ? t('{0}, back at {1}', kmText(trip.metres), clockText(trip.end)) : t('Stays at the warehouse')}</p>
         <ol>${trip.visits.map(({ stop, arrive }, i) => html`
           <li key=${stop.id} className=${chosen === stop.id ? 'chosen' : ''} onPointerEnter=${() => choose(stop.id)} onPointerLeave=${() => choose(null)}>
             <i>${i + 1}</i><span>${stop.name}</span><${Time} at=${arrive} />
-            <button type="button" className="remove" aria-label=${'Remove ' + stop.name} onClick=${event => remove(event, stop.id, event.currentTarget.closest('li'))}>×</button>
+            <button type="button" className="remove" aria-label=${t('Remove {0}', stop.name)} onClick=${event => remove(event, stop.id, event.currentTarget.closest('li'))}>×</button>
           </li>`)}
         </ol>
       </section>`)}
@@ -505,7 +505,7 @@ function Routes() {
     addEventListener('streets-ready', arrived);
     return () => removeEventListener('streets-ready', arrived);
   }, [ready]);
-  return ready ? html`<${Planner} />` : html`<div className="app routes"><div className="map"><p className="loading">Loading the streets of Riyadh</p></div></div>`;
+  return ready ? html`<${Planner} />` : html`<div className="app routes"><div className="map"><p className="loading">${t('Loading the streets of Riyadh')}</p></div></div>`;
 }
 
 function Planner() {
@@ -593,17 +593,17 @@ function Planner() {
   // It comes before the map, so that the keyboard gets to the buttons first. On phones it is shown under the map.
   const panel = html`
     <div className="panel">
-      <p className="clock"><b><${Time} at=${clock} /></b><span>${running ? (clock >= plan.end ? 'All vans are back' : 'On the road') : 'At the warehouse'}</span></p>
-      <button className="btn" type="button" disabled=${!stops.length} onClick=${() => { if (!playing && clock >= plan.end) setClock(0); setPlaying(!playing); }}>${playing ? 'Pause' : running && clock < plan.end ? 'Carry on' : 'Start the day'}</button>
-      <div className="row"><span>Vans</span><span className="stepper"><button type="button" aria-label="One van less" disabled=${vans < 2} onClick=${() => { setVans(vans - 1); setClock(0); setPlaying(false); }}>−</button><b aria-live="polite">${vans}</b><button type="button" aria-label="One van more" disabled=${vans > 3} onClick=${() => { setVans(vans + 1); setClock(0); setPlaying(false); }}>+</button></span></div>
-      <div className="row"><span>${stops.length} ${stops.length === 1 ? 'delivery' : 'deliveries'}</span><span><button className="text-btn" type="button" disabled=${full} onClick=${addSome}>Add 4</button><button className="text-btn" type="button" onClick=${newDay}>Reset</button></span></div>
+      <p className="clock"><b><${Time} at=${clock} /></b><span>${t(running ? (clock >= plan.end ? 'All vans are back' : 'On the road') : 'At the warehouse')}</span></p>
+      <button className="btn" type="button" disabled=${!stops.length} onClick=${() => { if (!playing && clock >= plan.end) setClock(0); setPlaying(!playing); }}>${t(playing ? 'Pause' : running && clock < plan.end ? 'Carry on' : 'Start the day')}</button>
+      <div className="row"><span>${t('Vans')}</span><span className="stepper"><button type="button" aria-label=${t('One van less')} disabled=${vans < 2} onClick=${() => { setVans(vans - 1); setClock(0); setPlaying(false); }}>−</button><b aria-live="polite">${vans}</b><button type="button" aria-label=${t('One van more')} disabled=${vans > 3} onClick=${() => { setVans(vans + 1); setClock(0); setPlaying(false); }}>+</button></span></div>
+      <div className="row"><span>${t(stops.length === 1 ? '{0} delivery' : '{0} deliveries', stops.length)}</span><span><button className="text-btn" type="button" disabled=${full} onClick=${addSome}>${t('Add 4')}</button><button className="text-btn" type="button" onClick=${newDay}>${t('Reset')}</button></span></div>
       ${stops.length > 0 ? html`
         <dl className="compare">
-          <div><dt>Driving in this plan</dt><dd>${longText(plan.driving)}</dd><i style=${{ width: Math.min(100, plan.driving / Math.max(plan.simple, plan.driving) * 100) + '%' }}></i></div>
-          <div><dt>In the order they came in</dt><dd>${longText(plan.simple)}</dd><i style=${{ width: plan.simple / Math.max(plan.simple, plan.driving) * 100 + '%' }}></i></div>
+          <div><dt>${t('Driving in this plan')}</dt><dd>${longText(plan.driving)}</dd><i style=${{ width: Math.min(100, plan.driving / Math.max(plan.simple, plan.driving) * 100) + '%' }}></i></div>
+          <div><dt>${t('In the order they came in')}</dt><dd>${longText(plan.simple)}</dd><i style=${{ width: plan.simple / Math.max(plan.simple, plan.driving) * 100 + '%' }}></i></div>
         </dl>
-        <p className="small">${saved > 0 ? html`<b>${saved}% less driving.</b> ` : ''}${stops.length > 3 ? `${stops.length} deliveries can be put in ${bigNumber(ordersOf(stops.length))} orders. It looked at ${bigNumber(plan.tried)} plans in ${Math.max(1, Math.round(plan.took))} ms.` : 'Click the map to add more.'}</p>`
-      : html`<p className="small">Click anywhere on the map to add a delivery.</p>`}
+        <p className="small">${saved > 0 ? html`<b>${t('{0}% less driving.', saved)}</b> ` : ''}${stops.length > 3 ? t('{0} deliveries can be put in {1} orders. It looked at {2} plans in {3} ms.', stops.length, bigNumber(ordersOf(stops.length)), bigNumber(plan.tried), Math.max(1, Math.round(plan.took))) : t('Click the map to add more.')}</p>`
+      : html`<p className="small">${t('Click anywhere on the map to add a delivery.')}</p>`}
     </div>`;
 
   return html`
@@ -618,12 +618,12 @@ function Planner() {
           <canvas ref=${wave} className="wave" aria-hidden="true" />
           <${Lines} key=${shown[0]?.id + '-' + vans} trips=${plan.trips} view=${view} still=${!!drag} />
           <${Picture} draw=${drawNames} view=${view} />
-          <span className="depot" style=${{ translate: `${onScreen(depot).x}px ${onScreen(depot).y}px` }}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21V9l9-5 9 5v12h-4v-8H7v8Z" /></svg>Warehouse</span>
+          <span className="depot" style=${{ translate: `${onScreen(depot).x}px ${onScreen(depot).y}px` }}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21V9l9-5 9 5v12h-4v-8H7v8Z" /></svg>${t('Warehouse')}</span>
           ${stops.map(stop => {
             const { van, number, arrive } = onMap.get(stop.id), spot = drag?.moved && drag.id === stop.id ? drag : onScreen(stop.crossing);
             return html`
               <button key=${stop.id} type="button" className=${'pin' + (chosen === stop.id ? ' chosen' : '') + (running && clock >= arrive ? ' done' : '')}
-                style=${{ '--van': colours[van], translate: `${spot.x}px ${spot.y}px` }} aria-label=${`Delivery ${number} of van ${van + 1}, ${stop.name}, at ${clockText(arrive)}. Arrow keys move it, Delete removes it.`}
+                style=${{ '--van': colours[van], translate: `${spot.x}px ${spot.y}px` }} aria-label=${t('Delivery {0} of van {1}, {2}, at {3}. Arrow keys move it, Delete removes it.', number, van + 1, stop.name, clockText(arrive))}
                 onPointerDown=${event => grab(event, stop)} onPointerMove=${pull} onPointerUp=${drop} onPointerCancel=${drop}
                 onPointerEnter=${event => { if (event.pointerType === 'mouse' && !drag) setChosen(stop.id); }} onPointerLeave=${event => { if (event.pointerType === 'mouse' && !drag && !event.relatedTarget?.closest?.('.about-stop')) setChosen(null); }}
                 onFocus=${() => setChosen(stop.id)} onClick=${() => setChosen(stop.id)} onKeyDown=${event => nudge(event, stop)}><b>${number}</b></button>`;
@@ -634,28 +634,28 @@ function Planner() {
           })}
           ${pointed && !drag?.moved && html`
             <div className=${'about-stop' + (onScreen(pointed.crossing).x > width - 250 ? ' left' : '')} style=${{ translate: `${onScreen(pointed.crossing).x}px ${onScreen(pointed.crossing).y}px` }} onPointerLeave=${event => { if (event.pointerType === 'mouse') setChosen(null); }}>
-              <b>${pointed.name}</b><span>Van ${onMap.get(pointed.id).van + 1} at ${clockText(onMap.get(pointed.id).arrive)}</span>
-              <button type="button" onClick=${event => remove(event, pointed.id, box.current.querySelector('.pin.chosen'))}>Remove</button>
+              <b>${pointed.name}</b><span>${t('Van {0} at {1}', onMap.get(pointed.id).van + 1, clockText(onMap.get(pointed.id).arrive))}</span>
+              <button type="button" onClick=${event => remove(event, pointed.id, box.current.querySelector('.pin.chosen'))}>${t('Remove')}</button>
             </div>`}
-          ${!fresh && html`<p className="map-hint">${finger ? 'Tap the map to add a delivery. Tap one to move it.' : 'Click the map to add a delivery. Drag one to move it.'}</p>`}
-          <a className="credit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>`}
+          ${!fresh && html`<p className="map-hint">${t(finger ? 'Tap the map to add a delivery. Tap one to move it.' : 'Click the map to add a delivery. Drag one to move it.')}</p>`}
+          <a className="credit" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">${t('© OpenStreetMap contributors')}</a>`}
       </div>
 
       <div className="day">
         <div className="hours" aria-hidden="true">${Array.from({ length: Math.floor(hours / 1800) + 1 }, (_, i) => html`<span key=${i} style=${{ left: i * 1800 / hours * 100 + '%' }}><${Time} at=${i * 1800} /></span>`)}</div>
         ${plan.trips.map((trip, van) => html`
           <div key=${van} className="lane" style=${{ '--van': colours[van] }}>
-            <b>Van ${van + 1}</b>
+            <b>${t('Van {0}', van + 1)}</b>
             <div><i style=${{ width: (trip.visits.length ? trip.end : 0) / hours * 100 + '%' }}></i>
               ${trip.visits.map(({ stop, arrive, leave }, i) => html`<span key=${stop.id} className=${(chosen === stop.id ? 'chosen' : '') + (running && clock >= arrive ? ' done' : '')} style=${{ left: (arrive + leave) / 2 / hours * 100 + '%' }}>${i + 1}</span>`)}
             </div>
           </div>`)}
-        <input type="range" min="0" max=${hours} step="30" value=${clock} aria-label="Time of day" aria-valuetext=${clockText(clock)} onChange=${event => { setPlaying(false); setClock(Math.min(plan.end, +event.target.value)); }} />
+        <input type="range" min="0" max=${hours} step="30" value=${clock} aria-label=${t('Time of day')} aria-valuetext=${clockText(clock)} onChange=${event => { setPlaying(false); setClock(Math.min(plan.end, +event.target.value)); }} />
         <i className="now-line" style=${{ '--at': clock / hours }}></i>
       </div>
 
       <${Sheets} trips=${plan.trips} chosen=${chosen} choose=${setChosen} remove=${remove} />
-      <p className="app-note">Made-up deliveries on real streets: ${count.toLocaleString('en')} crossings and ${Math.round(metres / 1000).toLocaleString('en')} km of road. Speeds are typical for each kind of road. It doesn't know today's traffic.</p>
+      <p className="app-note">${t("Made-up deliveries on real streets: {0} crossings and {1} km of road. Speeds are typical for each kind of road. It doesn't know today's traffic.", count.toLocaleString('en'), Math.round(metres / 1000).toLocaleString('en'))}</p>
     </div>`;
 }
 

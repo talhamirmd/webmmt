@@ -10,6 +10,12 @@
    ==================================================================== */
 
 const html = htm.bind(React.createElement);
+
+// Every text on the screen goes through t(). On the Arabic site it comes back in Arabic (the list is in arabic.js), otherwise as it is.
+// {0}, {1} and so on are filled in: t('Van {0}', 2) gives "Van 2".
+const inArabic = document.documentElement.lang === 'ar';
+const t = (text, ...values) => ((inArabic && arabic[text]) || text).replace(/\{(\d)\}/g, (_, i) => values[i]);
+const dateLanguage = inArabic ? 'ar-u-ca-gregory-nu-latn' : 'en-GB', numberLanguage = inArabic ? 'ar-u-nu-latn' : 'en';
 const lively = document.documentElement.classList.contains('live');      // false = the visitor turned animations off
 
 // A number or a time in a column. All digits get the same width, so they line up, but the points and colons between them don't.

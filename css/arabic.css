@@ -1,0 +1,106 @@
+/* ==================================================================
+   The site in Arabic: letters, and everything that has a left and a right.
+   Most of the page turns around by itself (dir="rtl"). Here is the rest.
+   Nothing in this file changes the English site, except the button in the menu.
+   ================================================================== */
+
+/* The button that switches the language */
+.lang { margin-inline-start: 22px; padding: 7px 13px; border-radius: 6px; box-shadow: inset 0 0 0 1px #16181d52; font: 600 15.5px/1.5 "Schibsted Grotesk", "Plex Arabic", "Segoe UI", sans-serif; }
+.lang:hover { background: #16181d12; }
+@media (max-width: 700px) { .lang { margin-inline-start: 10px; } }
+@media (min-width: 701px) and (max-width: 860px) { .menu { gap: 18px; } }
+@media print { .lang { display: none; } }
+
+/* While arabic.js is still translating */
+.turning body { visibility: hidden; }
+
+/* Letters. Arabic letters are joined, so there may be no space between them, and they need taller lines. */
+[lang="ar"] body, [lang="ar"] .next b { font-family: "Schibsted Grotesk", "Plex Arabic", "Segoe UI", Tahoma, sans-serif; }
+[lang="ar"] body, [lang="ar"] body * { letter-spacing: 0; }
+[lang="ar"] :is(h1, h2, h3), [lang="ar"] .next b, [lang="ar"] .film-name { line-height: 1.35; }
+[lang="ar"] .app h3 { line-height: 1.4; }
+[lang="ar"] .num { direction: ltr; unicode-bidi: isolate; }
+
+/* These stay from left to right: maps, time lines, charts, code and drawings. Only the words in them are Arabic. */
+[dir="rtl"] :is(.stack, .window, .sheet > .bar, .face, .map, .day, .strip, .plot, .heat, .town, .bill, .sql, .letters) { direction: ltr; }
+[dir="rtl"] :is(.tag, .about-stop, .tip, .spot-name, .map-hint, .hint, .problem, .credit, .town-credit) { direction: rtl; }
+[dir="rtl"] .bill [lang="ar"] { direction: rtl; }
+[dir="rtl"] .facts b { direction: ltr; text-align: right; }
+
+/* Home page */
+[dir="rtl"] .logo { margin-right: 0; margin-left: auto; }
+[dir="rtl"] .now b { margin-right: 0; margin-left: 10px; }
+[dir="rtl"] .proj-text { padding: 30px var(--edge) 30px 44px; }
+[dir="rtl"] .proj:nth-of-type(even) .proj-text { padding: 30px 44px 30px var(--edge); }
+[dir="rtl"] .link { left: auto; right: calc(100% + 5px); transform: scaleX(-1); }
+[dir="rtl"] .link.down { left: auto; right: 24px; }
+[dir="rtl"] .city { padding: 26px 30px 0 0; }
+[dir="rtl"] .city::before { left: auto; right: 0; }
+[dir="rtl"] .city::after { left: auto; right: 5.5px; }
+[dir="rtl"] .job-now dl { padding: 0 26px 0 0; border-left: 0; border-right: 1px solid #ffffff40; }
+@media (min-width: 701px) { [dir="rtl"] .job { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr) 196px; } }
+[dir="rtl"] .job .when { text-align: left; }
+[dir="rtl"] .copied { left: auto; right: calc(100% + 14px); }
+[dir="rtl"] .foot span { margin-right: 0; margin-left: auto; }
+[dir="rtl"] .next:hover b { transform: translateX(-18px); }
+
+/* Delivery route planner */
+[dir="rtl"] .lane > b { left: -72px; font-size: 13px; }
+[dir="rtl"] .sheets h3::before { margin-right: 0; margin-left: 8px; }
+[dir="rtl"] .sheets li { padding: 6px 8px 6px 2px; }
+[dir="rtl"] .compare i { border-radius: 4px 0 0 4px; }
+[dir="rtl"] .top-row .small { margin-right: 0; margin-left: auto; }
+
+/* Sales dashboard */
+[dir="rtl"] .sales .switch:last-child { margin-left: 0; margin-right: auto; }
+[dir="rtl"] .chip { padding: 5px 13px 5px 9px; }
+[dir="rtl"] .tile { padding: 16px 0 18px 20px; }
+[dir="rtl"] .tile + .tile { padding-left: 20px; padding-right: 20px; border-left: 0; border-right: 1px solid var(--line); }
+[dir="rtl"] .tile i { margin: 0 0 1px 6px; }
+[dir="rtl"] .chart h3 span { margin-left: 0; margin-right: 4px; }
+[dir="rtl"] .chart h3 .scale { float: left; }
+[dir="rtl"] .scale i:first-of-type { margin: 0 4px 0 0; }
+[dir="rtl"] .scale i:last-of-type { margin: 0 0 0 4px; }
+[dir="rtl"] .legend li::before { margin-right: 0; margin-left: 7px; }
+[dir="rtl"] .three .chart + .chart { border-left: 0; border-right: 1px solid var(--line); }
+[dir="rtl"] .bars i i { border-radius: 4px 0 0 4px; }
+[dir="rtl"] .bars .tip { right: auto; left: 0; }
+[dir="rtl"] .heat tbody th button { font-size: 13px; }
+[dir="rtl"] .figures :is(th, td) { padding: 6px 10px 6px 0; text-align: left; }
+[dir="rtl"] .figures th:first-child { padding-right: 0; text-align: right; }
+[dir="rtl"] .ask-sql select { padding: 0 0 0 1.1em; background-position: 0 55%; }
+
+/* Explore Riyadh */
+[dir="rtl"] .arrows svg { transform: scaleX(-1); }
+[dir="rtl"] .shots { margin: 0 -4px 6px 0; }
+[dir="rtl"] .my-day ol { margin-right: 0; margin-left: auto; }
+[dir="rtl"] .my-day li { padding: 2px 9px 2px 4px; }
+[dir="rtl"] .my-day li::before { margin-right: 0; margin-left: 7px; }
+[dir="rtl"] .my-day .remove { margin-left: 0; margin-right: 3px; }
+[dir="rtl"] .film .photo-by { right: auto; left: 14px; }
+
+/* Tablets and phones */
+@media (max-width: 1180px) {
+  [dir="rtl"] .details h3 { padding-right: 0; padding-left: 70px; }
+  [dir="rtl"] .details dt { float: right; clear: right; margin-right: 0; margin-left: 6px; }
+  [dir="rtl"] .close { right: auto; left: 8px; }
+}
+@media (max-width: 980px) {
+  [dir="rtl"] .proj .proj-text, [dir="rtl"] .proj:nth-of-type(even) .proj-text { padding: 26px var(--edge) 52px; }
+  [dir="rtl"] .city { padding: 0 24px 14px 0; }
+  [dir="rtl"] .before .city { padding-bottom: 2px; }
+  [dir="rtl"] .tile:nth-child(odd) { padding-right: 0; border-right: 0; }
+  [dir="rtl"] .three .chart:last-child { border-right: 0; }
+}
+@media (max-width: 700px) {
+  [dir="rtl"] .job-now dl { padding: 16px 0 0; border-right: 0; }
+  [dir="rtl"] .job .when { text-align: right; }
+  [dir="rtl"] .copied { right: auto; left: 0; }
+}
+@media (max-width: 560px) {
+  [dir="rtl"] .lane > b { left: -20px; font-size: 0; }
+  [dir="rtl"] .sales .switch:last-child { margin-right: 0; }
+  [dir="rtl"] .tile, [dir="rtl"] .tile + .tile { padding: 13px 14px 14px 12px; }
+  [dir="rtl"] .tile:nth-child(odd) { padding-right: 0; }
+  [dir="rtl"] .three .chart + .chart { border-right: 0; }
+}

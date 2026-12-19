@@ -60,7 +60,7 @@ function readFacts(text) {
 // One drawing path for all squares that pass a test
 const squares = ({ size }, test) => { let path = ''; for (let i = 0; i < size * size; i++) if (test(i)) path += `M${i % size} ${Math.floor(i / size)}h1v1h-1z`; return path; };
 
-const QrCode = ({ qr }) => html`<svg className="qr" viewBox=${`-2 -2 ${qr.size + 4} ${qr.size + 4}`} role="img" aria-label="QR code of this invoice"><path d=${squares(qr, i => qr.dark[i])} /></svg>`;
+const QrCode = ({ qr }) => html`<svg className="qr" viewBox=${`-2 -2 ${qr.size + 4} ${qr.size + 4}`} role="img" aria-label=${t('QR code of this invoice')}><path d=${squares(qr, i => qr.dark[i])} /></svg>`;
 
 // What a phone sees when there is coffee on the code: every square under a stain looks dark
 function look(qr, stains) {
@@ -75,9 +75,9 @@ function look(qr, stains) {
     const x = i % size, y = Math.floor(i / size);
     [[0, 0], [size - 7, 0], [0, size - 7]].forEach(([cx, cy], c) => { if (x >= cx && x < cx + 7 && y >= cy && y < cy + 7) corners[c]++; });
   }
-  if (corners.some(count => count > 5)) return { wrong, lost: 'A big corner is covered, so a phone can\'t find the code any more.' };
+  if (corners.some(count => count > 5)) return { wrong, lost: t("A big corner is covered, so a phone can't find the code any more.") };
   const result = readQr(dark, size);
-  return result ? { wrong, facts: readFacts(result.text), repaired: result.repaired } : { wrong, lost: 'Now too much is covered. It can\'t be read any more.' };
+  return result ? { wrong, facts: readFacts(result.text), repaired: result.repaired } : { wrong, lost: t("Now too much is covered. It can't be read any more.") };
 }
 
 // The code from close by: point at a fact to see which squares hold it, or spill coffee on it
@@ -92,8 +92,8 @@ function CloseLook({ qr, code }) {
 
   return html`
     <aside className="close-look">
-      <h3>A closer look at the code</h3>
-      <svg className="qr big" viewBox=${`-2 -2 ${size + 4} ${size + 4}`} role="img" aria-label="The same QR code, bigger"
+      <h3>${t('A closer look at the code')}</h3>
+      <svg className="qr big" viewBox=${`-2 -2 ${size + 4} ${size + 4}`} role="img" aria-label=${t('The same QR code, bigger')}
         onClick=${event => { const box = event.currentTarget.getBoundingClientRect(), step = box.width / (size + 4); spill((event.clientX - box.left) / step - 2, (event.clientY - box.top) / step - 2); }}>
         ${fact === null ? html`<path d=${squares(qr, i => dark[i])} />` : html`
           <path className="faded" d=${squares(qr, i => dark[i] && !isFact(i))} />
@@ -102,19 +102,19 @@ function CloseLook({ qr, code }) {
         ${stains.map((stain, i) => html`<circle key=${i} className="stain" cx=${stain.x} cy=${stain.y} r=${stain.r} />`)}
       </svg>
       <p className="spill">
-        <button type="button" className="text-btn" onClick=${() => spill(size * (.3 + Math.random() * .6), size * (.3 + Math.random() * .6))}>Spill some coffee</button>
-        ${stains.length > 0 && html`<button type="button" className="text-btn" onClick=${() => setStains([])}>Wipe it off</button>`}
+        <button type="button" className="text-btn" onClick=${() => spill(size * (.3 + Math.random() * .6), size * (.3 + Math.random() * .6))}>${t('Spill some coffee')}</button>
+        ${stains.length > 0 && html`<button type="button" className="text-btn" onClick=${() => setStains([])}>${t('Wipe it off')}</button>`}
       </p>
-      <p className="small" aria-live="polite">${!stains.length ? 'Part of the code is spare, so it can repair itself.' : seen.lost || html`<b>It can still be read.</b> ${seen.wrong} squares are wrong, and ${seen.repaired} bytes were repaired.`}</p>
+      <p className="small" aria-live="polite">${!stains.length ? t('Part of the code is spare, so it can repair itself.') : seen.lost || html`<b>${t('It can still be read.')}</b> ${t('{0} squares are wrong, and {1} bytes were repaired.', seen.wrong, seen.repaired)}`}</p>
 
       <ol className="facts">
         ${factNames.map((name, i) => html`
           <li key=${name}><button type="button" aria-pressed=${fact === i} onFocus=${() => setFact(i)} onBlur=${() => setFact(null)} ...${point(i)}>
-            <span>${name}</span><b>${seen.facts ? seen.facts[i] : '?'}</b>
+            <span>${t(name)}</span><b>${seen.facts ? seen.facts[i] : '?'}</b>
           </button></li>`)}
       </ol>
       <p className="letters" aria-hidden="true">${factNames.map((name, i) => html`<span key=${name} className=${fact === i ? 'on' : ''} ...${point(i)}>${Array.from(code.text).filter((_, k) => code.factOf[k] === i).join('')}</span>`)}</p>
-      <p className="small">Point at a line to see where it sits in the code. The letters are what the squares spell.</p>
+      <p className="small">${t('Point at a line to see where it sits in the code. The letters are what the squares spell.')}</p>
     </aside>`;
 }
 
@@ -174,7 +174,7 @@ function Invoices() {
 
   const printIt = () => {                                                  // the title of the page becomes the name of the PDF
     const title = document.title;
-    document.title = 'Invoice ' + number;
+    document.title = t('Invoice {0}', number);
     addEventListener('afterprint', () => { document.title = title; }, { once: true });
     print();
   };
@@ -182,22 +182,22 @@ function Invoices() {
   return html`
     <div className="app invoices">
       <div className="top-row">
-        <div className="switch" role="group" aria-label="Kind of invoice">
-          <button type="button" aria-pressed=${!bill.company} onClick=${() => set({ company: false, customer: bill.customer === someCompany ? '' : bill.customer })}>Sale to a person</button>
-          <button type="button" aria-pressed=${bill.company} onClick=${() => set({ company: true, customer: bill.customer || someCompany })}>Sale to a company</button>
+        <div className="switch" role="group" aria-label=${t('Kind of invoice')}>
+          <button type="button" aria-pressed=${!bill.company} onClick=${() => set({ company: false, customer: bill.customer === someCompany ? '' : bill.customer })}>${t('Sale to a person')}</button>
+          <button type="button" aria-pressed=${bill.company} onClick=${() => set({ company: true, customer: bill.customer || someCompany })}>${t('Sale to a company')}</button>
         </div>
-        <span className="small">Click a name, a number or a price to change it</span>
-        <button type="button" className="text-btn" onClick=${() => setBill(example())}>Reset</button>
-        <button type="button" className="btn" onClick=${printIt}>Print or save as PDF</button>
+        <span className="small">${t('Click a name, a number or a price to change it')}</span>
+        <button type="button" className="text-btn" onClick=${() => setBill(example())}>${t('Reset')}</button>
+        <button type="button" className="btn" onClick=${printIt}>${t('Print or save as PDF')}</button>
       </div>
 
       <div className="bill">
         <header>
           <div>
-            <${Field} label="Name of the seller" value=${bill.seller} maxLength="60" change=${seller => set({ seller })} />
+            <${Field} label=${t('Name of the seller')} value=${bill.seller} maxLength="60" change=${seller => set({ seller })} />
             <p>Olaya Street, Riyadh</p>
-            <p>VAT number <${Field} label="VAT number of the seller" value=${bill.sellerVat} inputMode="numeric" maxLength="15" aria-invalid=${!isVatNumber(bill.sellerVat)} change=${text => set({ sellerVat: text.replace(/\D/g, '') })} /></p>
-            ${!isVatNumber(bill.sellerVat) && html`<p className="problem" role="alert">A VAT number has 15 digits. The first and the last one are a 3.</p>`}
+            <p>VAT number <${Field} label=${t('VAT number of the seller')} value=${bill.sellerVat} inputMode="numeric" maxLength="15" aria-invalid=${!isVatNumber(bill.sellerVat)} change=${text => set({ sellerVat: text.replace(/\D/g, '') })} /></p>
+            ${!isVatNumber(bill.sellerVat) && html`<p className="problem" role="alert">${t('A VAT number has 15 digits. The first and the last one are a 3.')}</p>`}
           </div>
           <div lang="ar" dir="rtl"><b>قلم وورقة للوازم المكتبية</b><p>شارع العليا، الرياض</p><p>الرقم الضريبي <span dir="ltr">${bill.sellerVat}</span></p></div>
         </header>
@@ -207,8 +207,8 @@ function Invoices() {
         <dl className=${bill.company ? 'about four' : 'about'}>
           <div><dt><${Both} en="Invoice number" ar="رقم الفاتورة" /></dt><dd>${number}</dd></div>
           <div><dt><${Both} en="Date" ar="التاريخ" /></dt><dd>${inRiyadh('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }).format(bill.when)} <span lang="ar" dir="rtl">${inRiyadh('ar-SA-u-ca-islamic-umalqura', { day: 'numeric', month: 'long', year: 'numeric' }).format(bill.when)}</span></dd></div>
-          <div><dt><${Both} en="Customer" ar="العميل" /></dt><dd><${Field} label="Name of the customer" value=${bill.customer} maxLength="40" placeholder=${bill.company ? 'Name of the company' : 'Not needed'} change=${customer => set({ customer })} /></dd></div>
-          ${bill.company && html`<div><dt><${Both} en="Customer's VAT number" ar="الرقم الضريبي للعميل" /></dt><dd><${Field} label="VAT number of the customer" value=${bill.customerVat} inputMode="numeric" maxLength="15" aria-invalid=${!isVatNumber(bill.customerVat)} change=${text => set({ customerVat: text.replace(/\D/g, '') })} />${!isVatNumber(bill.customerVat) && html`<p className="problem" role="alert">15 digits, the first and the last one are a 3.</p>`}</dd></div>`}
+          <div><dt><${Both} en="Customer" ar="العميل" /></dt><dd><${Field} label=${t('Name of the customer')} value=${bill.customer} maxLength="40" placeholder=${t(bill.company ? 'Name of the company' : 'Not needed')} change=${customer => set({ customer })} /></dd></div>
+          ${bill.company && html`<div><dt><${Both} en="Customer's VAT number" ar="الرقم الضريبي للعميل" /></dt><dd><${Field} label=${t('VAT number of the customer')} value=${bill.customerVat} inputMode="numeric" maxLength="15" aria-invalid=${!isVatNumber(bill.customerVat)} change=${text => set({ customerVat: text.replace(/\D/g, '') })} />${!isVatNumber(bill.customerVat) && html`<p className="problem" role="alert">${t('15 digits, the first and the last one are a 3.')}</p>`}</dd></div>`}
         </dl>
 
         <table>
@@ -216,22 +216,22 @@ function Invoices() {
           <tbody>
             ${bill.lines.map(line => html`
               <tr key=${line.id}>
-                <td>${line.arabic ? html`<${Both} en=${line.name} ar=${line.arabic} />` : html`<${Field} label="Name of the item" value=${line.name} maxLength="40" placeholder="Name of the item" change=${name => setLine(line.id, { name })} />`}</td>
-                <td data-label="Quantity"><span className="amount"><button type="button" aria-label=${'One less: ' + line.name} disabled=${line.amount < 2} onClick=${() => setLine(line.id, { amount: line.amount - 1 })}>−</button><b>${line.amount}</b><button type="button" aria-label=${'One more: ' + line.name} disabled=${line.amount > 98} onClick=${() => setLine(line.id, { amount: line.amount + 1 })}>+</button></span></td>
-                <td data-label="Price"><${Price} label=${'Price of ' + line.name} value=${line.price} change=${price => setLine(line.id, { price })} /></td>
-                <td data-label="VAT"><${Num}>${money(vatOf(line.amount * line.price))}<//></td>
-                <td data-label="Total"><${Num}>${money(line.amount * line.price + vatOf(line.amount * line.price))}<//></td>
-                <td><button type="button" className="remove" aria-label=${'Remove ' + line.name} onClick=${event => { set({ lines: bill.lines.filter(other => other !== line) }); passFocus(event, event.currentTarget.closest('tr')); }}>×</button></td>
+                <td>${line.arabic ? html`<${Both} en=${line.name} ar=${line.arabic} />` : html`<${Field} label=${t('Name of the item')} value=${line.name} maxLength="40" placeholder=${t('Name of the item')} change=${name => setLine(line.id, { name })} />`}</td>
+                <td data-label=${t('Quantity')}><span className="amount"><button type="button" aria-label=${t('One less: {0}', line.name)} disabled=${line.amount < 2} onClick=${() => setLine(line.id, { amount: line.amount - 1 })}>−</button><b>${line.amount}</b><button type="button" aria-label=${t('One more: {0}', line.name)} disabled=${line.amount > 98} onClick=${() => setLine(line.id, { amount: line.amount + 1 })}>+</button></span></td>
+                <td data-label=${t('Price')}><${Price} label=${t('Price of {0}', line.name)} value=${line.price} change=${price => setLine(line.id, { price })} /></td>
+                <td data-label=${t('VAT')}><${Num}>${money(vatOf(line.amount * line.price))}<//></td>
+                <td data-label=${t('Total')}><${Num}>${money(line.amount * line.price + vatOf(line.amount * line.price))}<//></td>
+                <td><button type="button" className="remove" aria-label=${t('Remove {0}', line.name)} onClick=${event => { set({ lines: bill.lines.filter(other => other !== line) }); passFocus(event, event.currentTarget.closest('tr')); }}>×</button></td>
               </tr>`)}
           </tbody>
         </table>
-        <select className="add" aria-label="Add an item" value="" disabled=${bill.lines.length >= mostLines} onChange=${event => {
+        <select className="add" aria-label=${t('Add an item')} value="" disabled=${bill.lines.length >= mostLines} onChange=${event => {
             const which = event.target.value;
             set({ lines: [...bill.lines, which === 'own' ? { id: nextLine++, name: '', amount: 1, price: 10000 } : makeLine(+which, 1)] });
           }}>
-          <option value="" disabled hidden>${bill.lines.length >= mostLines ? 'This invoice is full' : 'Add an item'}</option>
-          ${goods.map(([name, arabic, price], i) => html`<option key=${name} value=${i}>${name}, ${money(price)} (${arabic})</option>`)}
-          <option value="own">Something else</option>
+          <option value="" disabled hidden>${bill.lines.length >= mostLines ? t('This invoice is full') : t('Add an item')}</option>
+          ${goods.map(([name, arabic, price], i) => html`<option key=${name} value=${i}>${inArabic ? `${arabic}، ${money(price)}` : `${name}, ${money(price)} (${arabic})`}</option>`)}
+          <option value="own">${t('Something else')}</option>
         </select>
 
         <footer>
@@ -245,7 +245,7 @@ function Invoices() {
       </div>
 
       <${CloseLook} qr=${qr} code=${code} />
-      <p className="app-note">A made-up shop with example VAT numbers. The code follows the format that the tax authority publishes for the first phase of e-invoicing. It isn't connected to the tax authority.</p>
+      <p className="app-note">${t("A made-up shop with example VAT numbers. The code follows the format that the tax authority publishes for the first phase of e-invoicing. It isn't connected to the tax authority.")}</p>
     </div>`;
 }
 

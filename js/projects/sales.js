@@ -266,15 +266,17 @@ function download(choice, from, to) {
 
 /* ---------- 6. The charts ---------- */
 
-const short = new Intl.NumberFormat('en', { notation: 'compact', maximumSignificantDigits: 3 });
+const short = new Intl.NumberFormat(numberLanguage, { notation: 'compact', maximumSignificantDigits: 3 });
 const brief = n => n < 9999.5 ? Math.round(n).toLocaleString('en') : short.format(n);             // 8,431 or 412K or 5.9M
-const riyals = halalas => 'SAR ' + brief(halalas / 100);
-const dateText = (day, options) => new Intl.DateTimeFormat('en-GB', { timeZone: 'UTC', ...options }).format(dateOf(day));
+const riyals = halalas => t('SAR {0}', brief(halalas / 100));
+const everyWeek = day => t('{0}s', t(weekdays[day]));                      // Sundays
+const shortDay = day => inArabic ? t(weekdays[day]).slice(2) : weekdays[day].slice(0, 3);      // Sun. In Arabic the name without "al".
+const dateText = (day, options) => new Intl.DateTimeFormat(dateLanguage, { timeZone: 'UTC', ...options }).format(dateOf(day));
 const fullDate = day => dateText(day, { day: 'numeric', month: 'short', year: 'numeric' });
-const fromTo = (first, last) => { const [a, b] = [first, last].map(day => fullDate(day).split(' ')); return `${a.filter((word, i) => a.slice(i).join() !== b.slice(i).join()).join(' ')} to ${b.join(' ')}`; };      // 5 to 11 Jan 2026
+const fromTo = (first, last) => { const [a, b] = [first, last].map(day => fullDate(day).split(' ')); return t('{0} to {1}', a.filter((word, i) => a.slice(i).join() !== b.slice(i).join()).join(' '), b.join(' ')); };      // 5 to 11 Jan 2026
 const percent = (now, before) => Math.round((now / before - 1) * 100);
-const change = (now, before) => { const n = percent(now, before); return n ? `${Math.abs(n).toLocaleString('en')}% ${n > 0 ? 'more' : 'less'} than a year earlier` : 'The same as a year earlier'; };
-const hourText = hour => `${hour}:00 to ${hour + 1}:00`;
+const change = (now, before) => { const n = percent(now, before); return n ? t(n > 0 ? '{0}% more than a year earlier' : '{0}% less than a year earlier', Math.abs(n).toLocaleString('en')) : t('The same as a year earlier'); };
+const hourText = hour => t('{0}:00 to {1}:00', hour, hour + 1);
 
 // A round number just above the highest point, and the lines of the grid
 function niceAxis(high) {
@@ -310,7 +312,7 @@ function useGlide(goal, reset) {
 function specialDays(from, to) {
   const list = [];
   for (let day = from; day < to; day++) {
-    const { ramadan, eid, toSchool } = getCalendar()[day], name = ramadan ? 'Ramadan' : eid ? 'Eid' : toSchool > -16 && toSchool < 14 ? 'Back to school' : null, last = list[list.length - 1];
+    const { ramadan, eid, toSchool } = getCalendar()[day], name = ramadan ? t('Ramadan') : eid ? t('Eid') : toSchool > -16 && toSchool < 14 ? t('Back to school') : null, last = list[list.length - 1];
     if (name && last?.name === name && last.to === day) last.to++;
     else if (name) list.push({ name, from: day, to: day + 1 });
   }
@@ -327,7 +329,7 @@ function TimeChart({ from, now, before, future, spread, size }) {
   }, [now, before, future, spread, size]);
   const shown = useGlide(heights, from + ' ' + now.length + ' ' + old.length + ' ' + next.length);
 
-  const small = width < 600, tall = small ? 240 : 300, left = 44, right = small ? 10 : 18, above = 30, below = 28, count = past.length + next.length;
+  const small = width < 600, tall = small ? 240 : 300, left = inArabic ? 58 : 44, right = small ? 10 : 18, above = 30, below = 28, count = past.length + next.length;
   const x = i => left + i / (count - 1) * (width - left - right), y = height => above + (1 - height) * (tall - above - below);
   const path = (list, start = 0) => list.map((height, i) => (i ? 'L' : 'M') + x(start + i).toFixed(1) + ' ' + y(height).toFixed(1)).join('');
   const pastLine = shown.slice(0, past.length), oldLine = shown.slice(past.length, past.length + old.length), nextLine = [shown[past.length - 1], ...shown.slice(past.length + old.length)];
@@ -353,7 +355,7 @@ function TimeChart({ from, now, before, future, spread, size }) {
   const read = i => {                                                     // everything about one point, for the little window and for screen readers
     const day = from + i * size, when = size === 1 ? dateText(day, { weekday: 'long', day: 'numeric', month: 'short', year: 'numeric' }) : fromTo(day, day + size - 1);
     const event = special.find(one => one.from < day + size && one.to > day)?.name;
-    return i <= end ? { when, value: past[i], event, old: old[i] } : { when, value: next[i - end - 1], event, range: `Likely ${riyals(next[i - end - 1] * low)} to ${brief(next[i - end - 1] * high / 100)}` };
+    return i <= end ? { when, value: past[i], event, old: old[i] } : { when, value: next[i - end - 1], event, range: t('Likely {0} to {1}', riyals(next[i - end - 1] * low), brief(next[i - end - 1] * high / 100)) };
   };
   const here = point !== null && width ? read(Math.min(point, count - 1)) : null, at = here && x(Math.min(point, count - 1));
   const follow = event => setPoint(Math.round(Math.min(1, Math.max(0, (event.clientX - box.current.getBoundingClientRect().left - left) / (width - left - right))) * (count - 1)));
@@ -371,7 +373,7 @@ function TimeChart({ from, now, before, future, spread, size }) {
       ${width > 0 && html`
         <svg width=${width} height=${tall} aria-hidden="true">
           ${special.map(({ from: a, to: b }) => html`<rect key=${a} className="special" x=${placeOf(a)} y=${above - 8} width=${Math.max(2, placeOf(b) - placeOf(a))} height=${tall - above - below + 8} />`)}
-          ${axis.lines.map(n => html`<g key=${n}><path className="grid" d=${`M${left} ${Math.round(y(n / axis.top)) + .5}H${width - right}`} /><text x=${left - 8} y=${y(n / axis.top) + 4} textAnchor="end">${brief(n / 100)}</text></g>`)}
+          ${axis.lines.map(n => html`<g key=${n}><path className="grid" d=${`M${left} ${Math.round(y(n / axis.top)) + .5}H${width - right}`} /><text x=${left - 8} y=${y(n / axis.top) + 4} textAnchor="end">${inArabic ? `\u2067${brief(n / 100)}\u2069` : brief(n / 100)}</text></g>`)}
           ${labels.map(({ at, text }) => html`<text key=${at} x=${at} y=${tall - 7} textAnchor="middle">${text}</text>`)}
           ${names.map(({ name, middle }) => html`<text key=${middle} x=${middle} y=${above - 14} textAnchor="middle">${name}</text>`)}
           ${old.length > 0 && html`<path className="old" d=${path(oldLine)} />`}
@@ -384,10 +386,10 @@ function TimeChart({ from, now, before, future, spread, size }) {
           <div className=${'tip' + (at > width / 2 ? ' left' : '')} style=${{ left: at, top: above }}>
             <b>${riyals(here.value)}</b><span>${here.when}</span>
             ${here.range && html`<span>${here.range}</span>`}
-            ${here.old > 0 && html`<span>A year earlier ${riyals(here.old)}</span>`}
+            ${here.old > 0 && html`<span>${t('A year earlier {0}', riyals(here.old))}</span>`}
             ${here.event && html`<span>${here.event}</span>`}
           </div>`}
-        <input type="range" min="0" max=${count - 1} value=${point ?? end} aria-label="Sales over time, one point after the other" aria-valuetext=${(one => `${one.when}: ${point > end ? 'forecast ' : ''}${riyals(one.value)}`)(read(Math.min(point ?? end, count - 1)))}
+        <input type="range" min="0" max=${count - 1} value=${point ?? end} aria-label=${t('Sales over time, one point after the other')} aria-valuetext=${(one => point > end ? t('{0}: forecast {1}', one.when, riyals(one.value)) : `${one.when}: ${riyals(one.value)}`)(read(Math.min(point ?? end, count - 1)))}
           onChange=${event => setPoint(+event.target.value)} onFocus=${() => setPoint(point ?? end)} onBlur=${() => setPoint(null)} />`}
     </div>`;
 }
@@ -410,7 +412,7 @@ function Bars({ names, notes = [], now, before, chosen, choose }) {
           <button type="button" aria-pressed=${chosen === i} onClick=${() => choose(chosen === i ? null : i)} onPointerEnter=${() => setPointed(i)} onPointerLeave=${() => setPointed(null)} onFocus=${() => setPointed(i)} onBlur=${() => setPointed(null)}>
             <span>${names[i]}</span><b>${brief(now[i] / 100)}</b><i><i style=${{ width: now[i] / top * 100 + '%' }}></i></i>
           </button>
-          ${pointed === i && html`<div className="tip"><b>${riyals(now[i])}</b><span>${all ? Math.round(now[i] / all * 100) : 0}% of all sales</span>${before && before[i] > 0 && html`<span>${change(now[i], before[i])}</span>`}${notes[i] && html`<span>${notes[i]}</span>`}</div>`}
+          ${pointed === i && html`<div className="tip"><b>${riyals(now[i])}</b><span>${t('{0}% of all sales', all ? Math.round(now[i] / all * 100) : 0)}</span>${before && before[i] > 0 && html`<span>${change(now[i], before[i])}</span>`}${notes[i] && html`<span>${notes[i]}</span>`}</div>`}
         </li>`)}
     </ul>`;
 }
@@ -434,17 +436,17 @@ function HeatMap({ now, weekday, hour, choose }) {
   return html`
     <div className="heat" onPointerLeave=${() => setOpen(false)}>
       <table ref=${table} className=${choosing ? 'choosing' : ''} onPointerOver=${event => { if (event.target.closest('th')) setOpen(false); }}>
-        <thead><tr><td></td>${hours.map(h => html`<th key=${h} scope="col"><button type="button" aria-label=${`Every day, ${hourText(h)}`} aria-pressed=${hour === h && weekday === null} onClick=${() => hour === h && weekday === null ? choose(null, null) : choose(null, h)}>${h}</button></th>`)}</tr></thead>
+        <thead><tr><td></td>${hours.map(h => html`<th key=${h} scope="col"><button type="button" aria-label=${t('Every day, {0}', hourText(h))} aria-pressed=${hour === h && weekday === null} onClick=${() => hour === h && weekday === null ? choose(null, null) : choose(null, h)}>${h}</button></th>`)}</tr></thead>
         <tbody onKeyDown=${walk}>
           ${weekdays.map((name, d) => html`
             <tr key=${name}>
-              <th scope="row"><button type="button" aria-label=${`${name}s, all day`} aria-pressed=${weekday === d && hour === null} onClick=${() => weekday === d && hour === null ? choose(null, null) : choose(d, null)}>${name.slice(0, 3)}</button></th>
-              ${hours.map((h, i) => html`<td key=${h}><button type="button" tabIndex=${day === d && place === i ? 0 : -1} className=${fits(d, h) ? 'in' : ''} aria-label=${`${name}, ${hourText(h)}, ${riyals(at(d, h))}`} aria-pressed=${choosing && fits(d, h)} style=${{ background: shades[at(d, h) ? Math.ceil(at(d, h) / top * (shades.length - 1)) : 0] }}
+              <th scope="row"><button type="button" aria-label=${t('{0}, all day', everyWeek(d))} aria-pressed=${weekday === d && hour === null} onClick=${() => weekday === d && hour === null ? choose(null, null) : choose(d, null)}>${shortDay(d)}</button></th>
+              ${hours.map((h, i) => html`<td key=${h}><button type="button" tabIndex=${day === d && place === i ? 0 : -1} className=${fits(d, h) ? 'in' : ''} aria-label=${[t(name), hourText(h), riyals(at(d, h))].join(t(', '))} aria-pressed=${choosing && fits(d, h)} style=${{ background: shades[at(d, h) ? Math.ceil(at(d, h) / top * (shades.length - 1)) : 0] }}
                 onClick=${() => press(d, h)} onFocus=${() => { setSpot([d, i]); setOpen(true); }} onBlur=${() => setOpen(false)} onPointerEnter=${() => { setSpot([d, i]); setOpen(true); }}></button></td>`)}
             </tr>`)}
         </tbody>
       </table>
-      ${open && html`<div className=${'tip' + (place > 7 ? ' left' : '')} style=${{ left: `calc(40px + (100% - 40px) * ${(place + .5) / hours.length})`, top: `calc(20px + (100% - 20px) * ${(day + 1) / 7})` }}><b>${riyals(at(day, hours[place]))}</b><span>${weekdays[day]}s, ${hourText(hours[place])}</span></div>`}
+      ${open && html`<div className=${'tip' + (place > 7 ? ' left' : '')} style=${{ left: `calc(40px + (100% - 40px) * ${(place + .5) / hours.length})`, top: `calc(20px + (100% - 20px) * ${(day + 1) / 7})` }}><b>${riyals(at(day, hours[place]))}</b><span>${everyWeek(day)}${t(', ')}${hourText(hours[place])}</span></div>`}
     </div>`;
 }
 
@@ -476,7 +478,7 @@ function Strip({ list, from, to, change }) {
     <div className="strip" ref=${box} onPointerDown=${take} onPointerMove=${pull} onPointerUp=${() => { grip.current = null; }} onPointerCancel=${() => { grip.current = null; }}>
       <svg viewBox=${`0 0 ${weeks} 40`} preserveAspectRatio="none" aria-hidden="true"><path d=${list.map((n, i) => `M${i} 40V${(40 - n / top * 38).toFixed(2)}h.78V40Z`).join('')} /></svg>
       <i style=${{ left: 0, width: left + '%' }}></i><i style=${{ right: 0, width: right + '%' }}></i>
-      <div style=${{ left: left + '%', right: right + '%' }}>${side('from', from, 'First week')}${side('to', to, 'Last week')}</div>
+      <div style=${{ left: left + '%', right: right + '%' }}>${side('from', from, t('First week'))}${side('to', to, t('Last week'))}</div>
     </div>`;
 }
 
@@ -495,7 +497,7 @@ function timeRows(from, to, now, before, future) {
     if (size === 7) next = day + 7;
     if (size === 'month') while (next < end && next !== to && dateOf(next).getUTCDate() > 1) next++;
     const sum = (list, start) => { let total = 0; for (let d = day; d < next; d++) total += list[d - start]; return total; }, isNext = day >= to;
-    rows.push([(size === 1 ? dateText(day, { weekday: 'short', day: 'numeric', month: 'short' }) : fromTo(day, next - 1)) + (isNext ? ', forecast' : ''), inTable(isNext ? sum(future, to) : sum(now, from)), ...(before ? [isNext ? '' : inTable(sum(before, from))] : [])]);
+    rows.push([t(isNext ? '{0}, forecast' : '{0}', size === 1 ? dateText(day, { weekday: 'short', day: 'numeric', month: 'short' }) : fromTo(day, next - 1)), inTable(isNext ? sum(future, to) : sum(now, from)), ...(before ? [isNext ? '' : inTable(sum(before, from))] : [])]);
     day = next;
   }
   return rows;
@@ -511,17 +513,17 @@ const nothing = { shop: null, product: null, weekday: null, hour: null };
 function inWords(choice, now, before) {
   const byShop = choice.shop === null, names = byShop ? shops : products, [a, b] = byShop ? [now.byShop, before?.byShop] : [now.byProduct, before?.byProduct];
   const single = !byShop && choice.product !== null;                      // one product in one shop: there is nothing left to compare
-  const who = (choice.shop === null ? 'Sales' : `${shops[choice.shop].name}'s sales`) + (choice.product === null ? '' : ` of ${products[choice.product].name.toLowerCase()}`);
-  if (!now.total) return 'Nothing was sold here.';
-  if (!before?.total) return `${who} came to ${riyals(now.total)}.${single ? '' : ` ${names[a.indexOf(Math.max(...a))].name} brought in the most.`}`;
+  const whose = choice.shop === null ? t('Sales') : t("{0}'s sales", t(shops[choice.shop].name)), who = choice.product === null ? whose : t('{0} of {1}', whose, t(products[choice.product].name).toLowerCase());
+  if (!now.total) return t('Nothing was sold here.');
+  if (!before?.total) return t('{0} came to {1}.', who, riyals(now.total)) + (single ? '' : ' ' + t('{0} brought in the most.', t(names[a.indexOf(Math.max(...a))].name)));
   const n = percent(now.total, before.total), steps = Array.from(a, (value, i) => value - b[i]), best = steps.indexOf(Math.max(...steps)), worst = steps.indexOf(Math.min(...steps));
-  const second = single ? '' : [steps[best] > 0 && `${names[best].name} grew the most`, steps[worst] < 0 && `${names[worst].name} lost the most`].filter(Boolean).join(', ');
-  return `${who} are ${n ? `${Math.abs(n).toLocaleString('en')}% ${n > 0 ? 'higher' : 'lower'} than` : 'about the same as'} a year earlier.${second ? ` ${second}.` : ''}`;
+  const second = single ? '' : [steps[best] > 0 && t('{0} grew the most', t(names[best].name)), steps[worst] < 0 && t('{0} lost the most', t(names[worst].name))].filter(Boolean).join(t(', '));
+  return t(n ? (n > 0 ? '{0} are {1}% higher than a year earlier.' : '{0} are {1}% lower than a year earlier.') : '{0} are about the same as a year earlier.', who, Math.abs(n).toLocaleString('en')) + (second ? ` ${second}.` : '');
 }
 
 function Tile({ name, value, write, before, children }) {
   const [shown] = useGlide(useMemo(() => [value], [value])), n = before ? percent(value, before) : null;
-  return html`<div className="tile"><dt>${name}</dt><dd><b>${write(shown)}</b>${children || html`<span>${before ? html`${n ? html`<i className=${n < 0 ? 'down' : 'up'} aria-hidden="true"></i>` : ''}${change(value, before)}` : 'No earlier year to compare with'}</span>`}</dd></div>`;
+  return html`<div className="tile"><dt>${name}</dt><dd><b>${write(shown)}</b>${children || html`<span>${before ? html`${n ? html`<i className=${n < 0 ? 'down' : 'up'} aria-hidden="true"></i>` : ''}${change(value, before)}` : t('No earlier year to compare with')}</span>`}</dd></div>`;
 }
 
 function Sales() {
@@ -535,76 +537,76 @@ function Sales() {
 
   const now = useMemo(() => addUp(choice, from, to), [choice, from, to]);
   const before = useMemo(() => from >= 364 ? addUp(choice, from - 364, to - 364) : null, [choice, from, to]);
-  const everyWeek = useMemo(() => inPieces(addUp(choice, 0, days).byDay, 7), [choice]);
+  const weekByWeek = useMemo(() => inPieces(addUp(choice, 0, days).byDay, 7), [choice]);
   const single = choice.weekday !== null || choice.hour !== null;         // single hours have too few sales for a forecast
   const guess = useMemo(() => single ? null : forecast(choice), [choice.shop, choice.product, single]);
   const future = useMemo(() => guess && last === weeks ? guess.byDay.slice(0, size === 1 ? 28 : ahead) : null, [guess, last, size]);
   const soon = guess && guess.byDay.slice(0, 28).reduce((sum, n) => sum + n, 0);
 
   const chips = [
-    choice.shop !== null && [shops[choice.shop].name, { shop: null }],
-    choice.product !== null && [products[choice.product].name, { product: null }],
-    single && [[choice.weekday !== null && weekdays[choice.weekday] + 's', choice.hour !== null && hourText(choice.hour)].filter(Boolean).join(', '), { weekday: null, hour: null }]
+    choice.shop !== null && [t(shops[choice.shop].name), { shop: null }],
+    choice.product !== null && [t(products[choice.product].name), { product: null }],
+    single && [[choice.weekday !== null && everyWeek(choice.weekday), choice.hour !== null && hourText(choice.hour)].filter(Boolean).join(t(', ')), { weekday: null, hour: null }]
   ].filter(Boolean);
   const sql = writeSql(question, choice, from, to);
   const copy = async () => { try { await navigator.clipboard.writeText(sql); setCopied(true); setTimeout(() => setCopied(false), 1600); } catch { /* the browser doesn't allow it: the text can still be selected */ } };
-  const compareRows = (names, a, b) => names.map(({ name }, i) => [name, a[i], b?.[i]]).sort((one, two) => two[1] - one[1]).map(([name, n, old]) => [name, inTable(n), ...(b ? [inTable(old)] : [])]);
-  const head = name => [name, 'SAR', ...(before ? ['Year before'] : [])];
+  const compareRows = (names, a, b) => names.map(({ name }, i) => [t(name), a[i], b?.[i]]).sort((one, two) => two[1] - one[1]).map(([name, n, old]) => [name, inTable(n), ...(b ? [inTable(old)] : [])]);
+  const head = name => [t(name), t('SAR'), ...(before ? [t('Year before')] : [])];
   const thousands = halalas => (halalas / 1e5).toFixed(halalas && halalas < 1e6 ? 1 : 0);
 
   return html`
     <div className="app sales">
       <div className="top-row">
-        <div className="switch" role="group" aria-label="How far back">
-          ${presets.map(([name, count]) => html`<button key=${name} type="button" aria-pressed=${last === weeks && last - first === count} onClick=${() => setWeeks([weeks - count, weeks])}>${name}</button>`)}
+        <div className="switch" role="group" aria-label=${t('How far back')}>
+          ${presets.map(([name, count]) => html`<button key=${name} type="button" aria-pressed=${last === weeks && last - first === count} onClick=${() => setWeeks([weeks - count, weeks])}>${t(name)}</button>`)}
         </div>
         <span className="dates">${fromTo(from, to - 1)}</span>
-        ${chips.map(([name, part]) => html`<button key=${name} type="button" className="chip" aria-label=${`${name}, remove this filter`} onClick=${() => choose(part)}>${name}<i aria-hidden="true">×</i></button>`)}
-        <div className="switch" role="group" aria-label="How to show it">
-          <button type="button" aria-pressed=${!asTable} onClick=${() => setAsTable(false)}>Charts</button>
-          <button type="button" aria-pressed=${asTable} onClick=${() => setAsTable(true)}>Tables</button>
+        ${chips.map(([name, part]) => html`<button key=${name} type="button" className="chip" aria-label=${t('{0}, remove this filter', name)} onClick=${() => choose(part)}>${name}<i aria-hidden="true">×</i></button>`)}
+        <div className="switch" role="group" aria-label=${t('How to show it')}>
+          <button type="button" aria-pressed=${!asTable} onClick=${() => setAsTable(false)}>${t('Charts')}</button>
+          <button type="button" aria-pressed=${asTable} onClick=${() => setAsTable(true)}>${t('Tables')}</button>
         </div>
       </div>
-      <${Strip} list=${everyWeek} from=${first} to=${last} change=${(a, b) => setWeeks([a, b])} />
+      <${Strip} list=${weekByWeek} from=${first} to=${last} change=${(a, b) => setWeeks([a, b])} />
 
       <p className="say" aria-live="polite">${inWords(choice, now, before)}</p>
       <dl className="tiles">
-        <${Tile} name="Sales" value=${now.total} write=${riyals} before=${before?.total} />
-        <${Tile} name="Receipts" value=${now.count} write=${brief} before=${before?.count} />
-        <${Tile} name="Average receipt" value=${now.count ? now.total / now.count : 0} write=${n => 'SAR ' + (n / 100).toFixed(2)} before=${before?.count ? before.total / before.count : 0} />
-        <${Tile} name="Next 4 weeks, forecast" value=${soon || 0} write=${n => guess ? riyals(n) : 'None'}><span>${guess ? `Tested on the last 8 weeks: ${Math.round(guess.off * 100)}% off per week` : 'Too few sales at these times'}</span><//>
+        <${Tile} name=${t('Sales')} value=${now.total} write=${riyals} before=${before?.total} />
+        <${Tile} name=${t('Receipts')} value=${now.count} write=${brief} before=${before?.count} />
+        <${Tile} name=${t('Average receipt')} value=${now.count ? now.total / now.count : 0} write=${n => t('SAR {0}', (n / 100).toFixed(2))} before=${before?.count ? before.total / before.count : 0} />
+        <${Tile} name=${t('Next 4 weeks, forecast')} value=${soon || 0} write=${n => guess ? riyals(n) : t('None')}><span>${guess ? t('Tested on the last 8 weeks: {0}% off per week', Math.round(guess.off * 100)) : t('Too few sales at these times')}</span><//>
       </dl>
 
       <section className="chart wide">
-        <div className="chart-top"><h3>Sales ${size === 1 ? 'per day' : 'per week'}</h3>
-          ${!asTable && html`<ul className="legend"><li className="is-now">Sales</li>${before && html`<li className="is-old">A year earlier</li>`}${future && html`<li className="is-next">Forecast and its likely range</li>`}</ul>`}</div>
+        <div className="chart-top"><h3>${t(size === 1 ? 'Sales per day' : 'Sales per week')}</h3>
+          ${!asTable && html`<ul className="legend"><li className="is-now">${t('Sales')}</li>${before && html`<li className="is-old">${t('A year earlier')}</li>`}${future && html`<li className="is-next">${t('Forecast and its likely range')}</li>`}</ul>`}</div>
         ${asTable ? html`<${Table} head=${head('When')} rows=${timeRows(from, to, now.byDay, before?.byDay, future)} />`
           : html`<${TimeChart} from=${from} now=${now.byDay} before=${before?.byDay} future=${future} spread=${guess?.spread[size]} size=${size} />`}
       </section>
       <div className="three">
-        <section className="chart"><h3>Shops <span>SAR</span></h3>
+        <section className="chart"><h3>${t('Shops')} <span>${t('SAR')}</span></h3>
           ${asTable ? html`<${Table} head=${head('Shop')} rows=${compareRows(shops, now.byShop, before?.byShop)} />`
-            : html`<${Bars} names=${shops.map(shop => shop.name)} notes=${shops.map(shop => shop.opened && `Opened on ${fullDate(shop.opened)}`)} now=${now.byShop} before=${before?.byShop} chosen=${choice.shop} choose=${shop => choose({ shop })} />`}
+            : html`<${Bars} names=${shops.map(shop => t(shop.name))} notes=${shops.map(shop => shop.opened && t('Opened on {0}', fullDate(shop.opened)))} now=${now.byShop} before=${before?.byShop} chosen=${choice.shop} choose=${shop => choose({ shop })} />`}
         </section>
-        <section className="chart"><h3>Products <span>SAR</span></h3>
+        <section className="chart"><h3>${t('Products')} <span>${t('SAR')}</span></h3>
           ${asTable ? html`<${Table} head=${head('Product')} rows=${compareRows(products, now.byProduct, before?.byProduct)} />`
-            : html`<${Bars} names=${products.map(product => product.name)} now=${now.byProduct} before=${before?.byProduct} chosen=${choice.product} choose=${product => choose({ product })} />`}
+            : html`<${Bars} names=${products.map(product => t(product.name))} now=${now.byProduct} before=${before?.byProduct} chosen=${choice.product} choose=${product => choose({ product })} />`}
         </section>
-        <section className="chart"><h3>Busy hours ${asTable ? html`<span>thousand SAR</span>` : html`<span className="scale">few ${shades.map(shade => html`<i key=${shade} style=${{ background: shade }}></i>`)} many</span>`}</h3>
-          ${asTable ? html`<${Table} head=${['Hour', ...weekdays.map(name => name.slice(0, 3))]} rows=${hours.map(h => [`${h}:00`, ...weekdays.map((_, d) => thousands(now.byHour[d * 24 + h]))])} />`
+        <section className="chart"><h3>${t('Busy hours')} ${asTable ? html`<span>${t('thousand SAR')}</span>` : html`<span className="scale">${t('few')} ${shades.map(shade => html`<i key=${shade} style=${{ background: shade }}></i>`)} ${t('many')}</span>`}</h3>
+          ${asTable ? html`<${Table} head=${[t('Hour'), ...weekdays.map((_, d) => shortDay(d))]} rows=${hours.map(h => [`${h}:00`, ...weekdays.map((_, d) => thousands(now.byHour[d * 24 + h]))])} />`
             : html`<${HeatMap} now=${now.byHour} weekday=${choice.weekday} hour=${choice.hour} choose=${(weekday, hour) => choose({ weekday, hour })} />`}
         </section>
       </div>
 
       <section className="ask-sql">
         <div>
-          <h3>The same question in SQL</h3>
-          <p>This is how you would ask a database for <select aria-label="Which numbers" value=${question} onChange=${event => setQuestion(event.target.value)}>${questions.map(([id, name]) => html`<option key=${id} value=${id}>${name}</option>`)}</select>. It changes with every click above.</p>
-          <p className="sql-actions"><button type="button" className="text-btn" onClick=${copy}>${copied ? 'Copied' : 'Copy the SQL'}</button><button type="button" className="text-btn" onClick=${() => download(choice, from, to)}>Download the ${now.count.toLocaleString('en')} receipts</button></p>
+          <h3>${t('The same question in SQL')}</h3>
+          <p>${t('This is how you would ask a database for')} <select aria-label=${t('Which numbers')} value=${question} onChange=${event => setQuestion(event.target.value)}>${questions.map(([id, name]) => html`<option key=${id} value=${id}>${t(name)}</option>`)}</select>. ${t('It changes with every click above.')}</p>
+          <p className="sql-actions"><button type="button" className="text-btn" onClick=${copy}>${t(copied ? 'Copied' : 'Copy the SQL')}</button><button type="button" className="text-btn" onClick=${() => download(choice, from, to)}>${t('Download the {0} receipts', now.count.toLocaleString('en'))}</button></p>
         </div>
         <${Sql} text=${sql} />
       </section>
-      <p className="app-note">Example data: your browser made up these ${getSales().count.toLocaleString('en')} receipts of six shops. The dates of Ramadan and Eid are real. The forecast is calculated from the receipts.</p>
+      <p className="app-note">${t('Example data: your browser made up these {0} receipts of six shops. The dates of Ramadan and Eid are real. The forecast is calculated from the receipts.', getSales().count.toLocaleString('en'))}</p>
     </div>`;
 }
 

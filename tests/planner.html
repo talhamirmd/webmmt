@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Test of the delivery route planner</title>
+<link rel="icon" href="../img/icon.svg">
+<link rel="stylesheet" href="../css/style.css">
+<style>
+  main { max-width: 820px; margin: 0 auto; padding: 64px 24px; }
+  h1 { font-size: clamp(30px, 5vw, 44px); margin-bottom: 18px; }
+  p { max-width: 36em; margin-bottom: 14px; }
+  .scroll { overflow-x: auto; margin: 30px 0 22px; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { padding: 9px 0 9px 18px; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; }
+  th { font-weight: 600; }
+  th:first-child, td:first-child { padding-left: 0; text-align: left; }
+  #result { font-size: 20px; font-weight: 600; }
+  @media (max-width: 560px) {
+    table { font-size: 13.5px; }
+    th, td { padding-left: 8px; }
+    th { white-space: normal; vertical-align: bottom; line-height: 1.25; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <h1>Does the planner find the best plan?</h1>
+  <p>For a small day, a computer can try every plan there is. This page does that for 253 days with made-up deliveries, and compares the best plan with the one the planner finds.</p>
+  <p>It uses the same file as the website, <code>js/projects/routes.js</code>.</p>
+  <div class="scroll"><table>
+    <thead><tr><th>Deliveries</th><th>Vans</th><th>Plans per day</th><th>Days</th><th>Best plan found</th><th>Worst day</th></tr></thead>
+    <tbody></tbody>
+  </table></div>
+  <p id="result" role="status">Trying every plan...</p>
+</main>
+
+<script src="../js/react/react.js"></script>
+<script src="../js/react/htm.js"></script>
+<script src="../js/react-parts.js"></script>
+<script src="../js/projects/riyadh.js"></script>
+<script src="../js/projects/routes.js"></script>
+<script>
+'use strict';
+const { planRounds, searchFrom, nearestCrossing, depotPlace, unload, shakes } = parts.Routes.forTests;
+
+// Chance, but the same every time, so everybody gets the same result
+let seed = 5;
+const random = () => (seed = seed * 48271 % 2147483647) / 2147483647;
+const somewhere = () => nearestCrossing(800 + random() * (riyadh.wide - 1600), 800 + random() * (riyadh.tall - 1600));
+
+// How good is a plan? The same sum as in routes.js: when the last van is back, and a part of all the driving.
+function scoreOf(legs, rounds) {
+  let last = 0, all = 0;
+  for (const round of rounds) {
+    let time = 0, here = 0;
+    for (const stop of round) { time += legs[here][stop]; here = stop; }
+    time += legs[here][0];
+    all += time;
+    last = Math.max(last, time + round.length * unload);
+  }
+  return last + all * .35;
+}
+
+// Every order of the deliveries, divided over the vans in every possible way
+function tryAll(legs, vans) {
+  const stops = legs.length - 1, used = new Uint8Array(stops + 1);
+  let best = Infinity, plans = 0;
+  (function go(van, here, time, done, last, all, left) {
+    const home = time + legs[here][0];
+    if (!left) {
+      plans++;
+      best = Math.min(best, Math.max(last, home + done * unload) + (all + home) * .35);
+      return;
+    }
+    for (let stop = 1; stop <= stops; stop++) {
+      if (used[stop]) continue;
+      used[stop] = 1;
+      go(van, stop, time + legs[here][stop], done + 1, last, all, left - 1);
+      used[stop] = 0;
+    }
+    if (van < vans - 1) go(van + 1, 0, 0, 0, Math.max(last, home + done * unload), all + home, left);
+  })(0, 0, 0, 0, 0, 0, stops);
+  return { best, plans };
+}
+
+const pause = () => new Promise(resolve => setTimeout(resolve));         // let the browser draw in between
+const percent = part => (part * 100).toFixed(2) + '% off';
+
+async function run() {
+  let allDays = 0, allBest = 0, worstOfAll = 0;
+  for (const [deliveries, vans, days] of [[6, 2, 60], [6, 3, 60], [7, 1, 60], [7, 2, 40], [7, 3, 25], [8, 3, 8]]) {
+    const row = document.querySelector('tbody').insertRow(), cells = Array.from({ length: 6 }, () => row.insertCell());
+    let found = 0, worst = 0;
+    for (let day = 1; day <= days; day++) {
+      const searches = [nearestCrossing(...depotPlace), ...Array.from({ length: deliveries }, somewhere)].map((place, i, places) => ({ search: searchFrom(place), places }));
+      const legs = searches.map(({ search, places }) => places.map(place => search.time[place]));
+      const { best, plans } = tryAll(legs, vans), off = scoreOf(legs, planRounds(legs, vans, null, shakes).rounds) / best - 1;
+      if (off < 1e-6) found++;
+      worst = Math.max(worst, off);
+      [deliveries, vans, plans.toLocaleString('en'), day, found, worst < 1e-6 ? 'the best' : percent(worst)].forEach((text, i) => { cells[i].textContent = text; });
+      await pause();
+    }
+    allDays += days; allBest += found; worstOfAll = Math.max(worstOfAll, worst);
+  }
+  document.querySelector('#result').textContent = `The planner found the best plan on ${allBest} of ${allDays} days. On the other ${allDays - allBest} it was at most ${percent(worstOfAll)}.`;
+}
+run();
+</script>
+</body>
+</html>

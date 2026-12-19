@@ -1,0 +1,63 @@
+The photos in this folder
+
+They come from Wikimedia Commons. All were made smaller and saved as WebP; the
+"-small" ones were also cropped. Keep the name of the photographer and the
+licence on the page: it stands in the corner of every big photo.
+
+turaif-1.webp
+  "At-Turaif District in ad-Dir'iyah (12).jpg" by Radosław Botev, CC BY 3.0 PL
+turaif-2.webp
+  "At-Turaif District in ad-Dir'iyah (9).jpg" by Radosław Botev, CC BY 3.0 PL
+turaif-3.webp
+  "Saudi Ardha (Najdi Sword Dance) in At-Turaif district, Diriyah, Saudi Arabia.jpg" by Ahad.F, CC BY-SA 4.0
+masmak-1.webp
+  "Masmak Fort (12753717253).jpg" by Francisco Anzola, CC BY 2.0
+zal-1.webp
+  "Incense souk in downtown Riyadh (12754047044).jpg" by Francisco Anzola, CC BY 2.0
+museum-1.webp
+  "National Museum of Saudi Arabia 02.jpg" by Gryffindor, CC0
+museum-2.webp
+  "National Museum of Saudi Arabia 84.jpg" by Gryffindor, CC0
+murabba-1.webp
+  "Murabba Palace.jpg" by saudipics, CC BY-SA 4.0
+murabba-2.webp
+  "Murabba Palace7.jpg" by saudipics, CC BY-SA 4.0
+salam-1.webp
+  "Shuttle Boat Salam Park Riyadh IMG 0404.jpg" by Hamza A. Durrani, CC BY-SA 4.0
+library-1.webp
+  "King Fahd National Library.jpg" by Mrcosch, CC BY-SA 4.0
+library-2.webp
+  "King Fahd National Library1.jpg" by Yasser Bakhsh, CC BY-SA 4.0
+kingdom-1.webp
+  "Kingdom Tower (6423345787).jpg" by Sammy Six, CC BY 2.0
+kingdom-2.webp
+  "El-Fahleh (12753494995).jpg" by Francisco Anzola, CC BY 2.0
+kafd-1.webp
+  "KAFD 10.jpg" by Kolaiel, CC0
+kafd-2.webp
+  "KAFD 38.jpg" by Kolaiel, CC0
+kafd-3.webp
+  "KAFD Metro Station Riyadh Saudi Arabia 018.jpg" by Kolaiel, CC0
+boulevard-1.webp
+  "Boulevard World in Riyadh (2023).jpg" by Saudi Press Agency, CC BY-SA 4.0
+boulevard-2.webp
+  "Boulevard Riyadh City.jpg" by Humanized, CC0
+wadi-1.webp
+  "Lake at Wadi Hanifah (5218227168).jpg" by Peter Dowley, CC BY 2.0
+wadi-2.webp
+  "Wadi Hanifa.jpg" by Ahmedpictures12, CC BY-SA 4.0
+edge-1.webp
+  "Edge of the World.jpg" by S0lL0 TRAVELER, CC BY-SA 4.0
+edge-2.webp
+  "Edge of the world (6524166121).jpg" by Sammy Six, CC BY 2.0
+edge-3.webp
+  "Hikers try to reach the edge.jpg" by S0lL0 TRAVELER, CC BY-SA 4.0
+
+The licences
+
+CC BY 2.0     https://creativecommons.org/licenses/by/2.0
+CC BY 3.0 PL  https://creativecommons.org/licenses/by/3.0/pl/deed.en
+CC BY-SA 4.0  https://creativecommons.org/licenses/by-sa/4.0  (share a changed photo under the same licence)
+CC0           https://creativecommons.org/publicdomain/zero/1.0  (no conditions)
+
+The original of each photo: https://commons.wikimedia.org/wiki/File: and then its name.

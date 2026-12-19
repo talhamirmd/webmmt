@@ -1,0 +1,23 @@
+The streets in riyadh.js and places.js
+
+Map data © OpenStreetMap contributors
+https://www.openstreetmap.org/copyright
+
+The data was downloaded from OpenStreetMap on 18 December 2026 and made smaller
+for the delivery route planner: only the streets of central Riyadh that cars may
+use, with less detail in the bends, plus a few names and parks.
+
+places.js holds a second, simpler map for the page With AI: main roads, parks and
+water of a larger part of Riyadh, downloaded on 19 December 2026. Everything below
+is true for that map as well.
+
+riyadh.js is therefore a database made from OpenStreetMap data. It is available
+under the Open Database License (ODbL) 1.0, like the original:
+https://opendatacommons.org/licenses/odbl/1-0/
+
+What that means for you:
+
+- Keep the line "© OpenStreetMap contributors" visible on the map, with its link.
+- You may use, change and share the data. If you share a changed version of the
+  data itself, share it under the same licence.
+- This is only about riyadh.js. The rest of the website is not affected.

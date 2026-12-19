@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mir Mohammed Talha, software engineer</title>
+<meta name="description" content="I build websites, and the systems behind them. Software engineer in Riyadh working with Python, Django and SQL.">
+<link rel="icon" href="img/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/projects.css">
+<link rel="stylesheet" href="css/ai.css">
+<!-- "live" switches the movement on. Visitors who turned animations off on their device get a still page. -->
+<script>if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.className = 'live intro';</script>
+<!-- React and htm: the libraries for the three projects. They are in this folder, so nothing has to be installed. -->
+<script src="js/react/react.js" defer></script>
+<script src="js/react/react-dom.js" defer></script>
+<script src="js/react/htm.js" defer></script>
+<script src="js/react-parts.js" defer></script>
+<script src="js/projects/routes.js" defer></script>
+<script src="js/projects/qr.js" defer></script>
+<script src="js/projects/invoices.js" defer></script>
+<script src="js/projects/sales.js" defer></script>
+<script src="js/projects/places.js" defer></script>
+<script src="js/projects/explore.js" defer></script>
+<script src="js/projects/film.js" defer></script>
+<script src="js/site.js" defer></script>
+<script src="js/projects/riyadh.js" defer></script>
+</head>
+<body>
+
+<!-- ============ MENU ============ -->
+<header class="nav">
+  <a class="logo" href="#home" aria-label="MMT, go to the start">MMT</a>
+  <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu">Menu</button>
+  <nav class="menu" id="menu" aria-label="Main">
+    <a href="#work">Work</a>
+    <a href="#skills">Skills</a>
+    <a href="#experience">Experience</a>
+    <a href="#ai">With AI</a>
+    <a class="btn" href="#contact">Say hello</a>
+  </nav>
+</header>
+
+<!-- ============ HOME ============ -->
+<main class="page" data-page="home">
+
+  <!-- Start: the three layers drift apart as you scroll past -->
+  <section class="hero" id="home" data-scene="hero">
+    <div class="hero-text">
+      <p class="hello">Hi, I'm Mir Mohammed Talha.</p>
+      <h1>I build websites, and the systems behind them.</h1>
+      <p class="lead">Software engineer in Riyadh. Two years of work across web, data and security, with Python in all of it.</p>
+      <p class="actions"><a class="btn" href="#work">See my work</a><a class="btn btn-plain" href="#contact">Say hello</a></p>
+    </div>
+    <div class="hero-pic"><button class="stack" type="button" aria-label="Three layers: the page, the code and the data. Press to snap them together or pull them apart."></button></div>
+    <p class="now"><b>Right now</b> Building internal apps and Odoo modules at DesignTech Engineering Consultants</p>
+  </section>
+
+  <!-- Work: one row per project. The picture scrolls inside only if you point at it, or press the button on a phone -->
+  <section class="work" id="work">
+    <h2>Things I've built</h2>
+
+    <article class="proj" data-project="routes" style="--p:var(--routes)">
+      <div class="proj-text">
+        <h3>Delivery route planner</h3>
+        <p>Put the day's deliveries on a map of Riyadh and it works out which van goes where.</p>
+        <p class="made-with">React, JavaScript, OpenStreetMap</p>
+        <p class="actions"><a class="btn" href="#routes">Open and try it</a><button class="btn btn-plain look" type="button">Scroll the picture</button></p>
+      </div>
+      <div class="proj-pic"><a class="window" href="#routes" data-fly="right" aria-label="Open the delivery route planner"><img class="mini" src="img/routes.webp" width="1280" height="1608" alt="" decoding="sync"></a></div>
+    </article>
+
+    <article class="proj" data-project="invoices" style="--p:var(--invoices)">
+      <div class="proj-text">
+        <h3>Tax invoice maker</h3>
+        <p>Type on the invoice and it does the VAT, the Arabic and the QR code that Saudi rules ask for.</p>
+        <p class="made-with">React, JavaScript</p>
+        <p class="actions"><a class="btn" href="#invoices">Open and try it</a><button class="btn btn-plain look" type="button">Scroll the picture</button></p>
+      </div>
+      <div class="proj-pic"><a class="window" href="#invoices" data-fly="left" aria-label="Open the tax invoice maker"><img class="mini" src="img/invoices.webp" width="1280" height="1660" alt="" decoding="sync"></a></div>
+    </article>
+
+    <article class="proj" data-project="sales" style="--p:var(--sales)">
+      <div class="proj-text">
+        <h3>Sales dashboard</h3>
+        <p>Two years of sales from six shops on one screen. Click a shop and every chart follows.</p>
+        <p class="made-with">React, JavaScript, SQL</p>
+        <p class="actions"><a class="btn" href="#sales">Open and try it</a><button class="btn btn-plain look" type="button">Scroll the picture</button></p>
+      </div>
+      <div class="proj-pic"><a class="window" href="#sales" data-fly="right" aria-label="Open the sales dashboard"><img class="mini" src="img/sales.webp" width="1280" height="1964" alt="" decoding="sync"></a></div>
+    </article>
+
+  </section>
+
+  <!-- Skills: the parts of one working system. To change one, edit its label and the dt/dd list under it.
+       The first four are the way a click takes, the other four stand under them. -->
+  <section class="skills" id="skills">
+    <div class="skills-top">
+      <h2>How the pieces fit together</h2>
+      <p>Follow a click through the system. Pick a part to see where I used it.</p>
+    </div>
+    <div class="board">
+      <ul class="system">
+        <li class="piece" data-fly="up-left">
+          <button type="button"><span class="face face-page" aria-hidden="true"><img src="img/routes-map.webp" width="1280" height="853" alt=""></span><span class="label"><b>Front end</b> HTML, CSS, responsive design</span></button><i class="link"></i>
+          <dl hidden><dt>Colt Assist</dt><dd>Reusable page parts for an online grocery app</dd><dt>Hodos 360</dt><dd>Worked with front-end developers to join pages to the back end</dd><dt>This website</dt><dd>React and JavaScript, for the three projects</dd></dl>
+        </li>
+        <li class="piece" data-fly="up-left">
+          <button type="button"><span class="face" aria-hidden="true"><b>PORT     STATE</b>
+22/tcp   closed
+80/tcp   closed
+443/tcp  <q>open</q></span><span class="label"><b>Security</b> Nmap, Wireshark, Active Directory</span></button><i class="link"></i>
+          <dl hidden><dt>CDAC</dt><dd>Vulnerability scans and their reports</dd><dt>DesignTech</dt><dd>User roles and permissions in Active Directory</dd><dt>EC-Council</dt><dd>Certified Ethical Hacker</dd></dl>
+        </li>
+        <li class="piece" data-fly="up-right">
+          <button type="button"><span class="face" aria-hidden="true"><u>@login_required</u>
+<u>def</u> <b>orders</b>(req):
+  <u>return</u> <b>render</b>(
+    req, <q>"all.html"</q>)</span><span class="label"><b>Back end</b> Django, REST APIs, access control</span></button><i class="link"></i>
+          <dl hidden><dt>Hodos 360</dt><dd>REST APIs with login and access by role</dd><dt>Medical Recommendation</dt><dd>The Django site around it. <a href="https://github.com/talhamirmd/Drug-Recomendation" target="_blank" rel="noopener">See the code</a></dd><dt>DesignTech</dt><dd>Back-end logic and API links for internal apps</dd></dl>
+        </li>
+        <li class="piece" data-fly="up-right">
+          <button type="button"><span class="face face-table" aria-hidden="true"><span><i>id</i><i>shop</i><i>total</i></span><span><i>1</i><i>Olaya</i><i>649</i></span><span><i>2</i><i>Malaz</i><i>149</i></span><span><i>3</i><i>Narjis</i><i>279</i></span></span><span class="label"><b>Databases</b> MySQL, PostgreSQL, MongoDB</span></button>
+          <dl hidden><dt>Hodos 360</dt><dd>Database design and faster queries</dd><dt>Rooman Technologies</dt><dd>SQL behind the business reports</dd><dt>Medical Recommendation</dt><dd>MySQL keeps the data</dd></dl>
+        </li>
+        <li class="piece" data-fly="up-left">
+          <i class="link down"></i><button type="button"><span class="face" aria-hidden="true"><svg viewBox="0 0 150 84" fill="none" stroke-width="2.500"><path d="M6 60H144" stroke="#dfe5ee"/><path d="M34 60C50 60 46 24 62 24H92C108 24 104 60 120 60" stroke="#7f9fc6"/><g class="dots" stroke="#dfe5ee"><circle cx="12" cy="60" r="5"/><circle cx="34" cy="60" r="5"/><circle cx="120" cy="60" r="5"/><circle cx="140" cy="60" r="5"/></g><g class="dots" stroke="#7f9fc6"><circle cx="64" cy="24" r="5"/><circle cx="90" cy="24" r="5"/></g></svg></span><span class="label"><b>Teamwork</b> Git, GitHub, Jira</span></button>
+          <dl hidden><dt>DesignTech</dt><dd>Sprints and issues planned in Jira</dd><dt>Hodos 360</dt><dd>Git, code reviews and agile work</dd></dl>
+        </li>
+        <li class="piece" data-fly="up-left">
+          <i class="link down"></i><button type="button"><span class="face" aria-hidden="true"><b>$ ./scan.sh</b>
+checking apps
+writing report
+<q>done</q></span><span class="label"><b>Automation</b> PowerShell, Bash</span></button>
+          <dl hidden><dt>DesignTech</dt><dd>Scripts that cut manual admin work</dd><dt>CDAC</dt><dd>Automatic scan reports</dd><dt>Rooman Technologies</dt><dd>Automatic data checks and reports</dd></dl>
+        </li>
+        <li class="piece" data-fly="up-right">
+          <i class="link down"></i><button type="button"><span class="face" aria-hidden="true"><u>.py</u>   <b>sum(prices)</b>
+<u>.java</u> <b>var sum = 0;</b>
+<u>.cpp</u>  <b>auto sum = 0;</b></span><span class="label"><b>Languages</b> Python, Java, C++</span></button>
+          <dl hidden><dt>DesignTech</dt><dd>Scripts that take over repeat admin work</dd><dt>Rooman Technologies</dt><dd>Data checks written in Python</dd><dt>Fashion Recommendation</dt><dd>Picks an outfit from a photo. <a href="https://github.com/talhamirmd/Fashion-Recomendation-System" target="_blank" rel="noopener">See the code</a></dd></dl>
+        </li>
+        <li class="piece" data-fly="up-right">
+          <i class="link down"></i><button type="button"><span class="face face-chart" aria-hidden="true"><i style="height:38%"></i><i style="height:55%"></i><i style="height:47%"></i><i style="height:70%"></i><i style="height:92%"></i></span><span class="label"><b>Business tools</b> Odoo, Power BI, Excel</span></button>
+          <dl hidden><dt>DesignTech</dt><dd>Odoo modules shaped to the company</dd><dt>Rooman Technologies</dt><dd>Power BI dashboards for reporting</dd></dl>
+        </li>
+      </ul>
+      <div class="details" aria-live="polite"><div class="details-in"></div><button class="close" type="button">Close</button></div>
+    </div>
+  </section>
+
+  <!-- Experience: two cities, the newest job first. The line draws itself when you get here -->
+  <section class="jobs" id="experience" data-scene="jobs">
+    <h2>Where I've worked</h2>
+    <div class="history">
+      <div class="chapter">
+        <div class="city"><b>Riyadh</b><span>Since June 2026</span></div>
+        <article class="job-now">
+          <div><h3>DesignTech Engineering Consultants</h3><b>IT Support Specialist</b><p>Building internal apps and Odoo modules, and keeping the systems running.</p></div>
+          <dl><dt>Building</dt><dd>Internal apps, Odoo modules</dd><dt>Running</dt><dd>Active Directory, admin scripts</dd></dl>
+        </article>
+      </div>
+      <div class="chapter before">
+        <div class="city"><b>Bangalore</b><span>Where I started</span></div>
+        <ol>
+          <li class="job"><div><h3>Hodos 360</h3><span>Associate Software Engineer</span></div><p>Built REST APIs with login and <span class="together">role-based</span> access for full-stack web apps.</p><span class="when">Apr to May 2026</span></li>
+          <li class="job"><div><h3>CDAC</h3><span>Cyber Security</span></div><p>Wrote Python tools that test apps and put the scan reports together.</p><span class="when">Apr to June 2025</span></li>
+          <li class="job"><div><h3>Rooman Technologies</h3><span>Data Quality Analyst Intern</span></div><p>Automated data checks in Python and built Power BI dashboards for reporting.</p><span class="when">Sept 2024 to Feb 2025</span></li>
+          <li class="job"><div><h3>Colt Assist-Ultinity</h3><span>Web Developer</span></div><p>Built a responsive web app for online grocery management, from the pages to the database.</p><span class="when">Oct 2023 to Apr 2024</span></li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <section class="studied">
+    <div>
+      <h3>Studied</h3>
+      <p>Bachelor's in Computer Science Engineering<br>HKBK College of Engineering, Bengaluru<br>2021 to 2025</p>
+    </div>
+    <div>
+      <h3>Certified</h3>
+      <ul class="certs">
+        <li><b>Certified Ethical Hacker</b> EC-Council</li>
+        <li><b>Cloud Security Engineer</b> EC-Council</li>
+        <li><b>Google Cybersecurity</b> Coursera</li>
+      </ul>
+      <details>
+        <summary>See 11 more certificates</summary>
+        <ul class="certs">
+          <li><b>Fortinet Certified Fundamentals</b> Fortinet</li>
+          <li><b>Introduction to Cyber Security</b> Cisco</li>
+          <li><b>SOC Analyst Training</b> Ehack Academy</li>
+          <li><b>Cloud Security Training</b> Ehack Academy</li>
+          <li><b>Cyber Security Fundamentals</b> Ehack Academy</li>
+          <li><b>Cyber Security Course</b> Devtown</li>
+          <li><b>Angular, Basics to Advanced</b> Udemy</li>
+          <li><b>CSS Complete Course</b> Udemy</li>
+          <li><b>Build Python Apps</b> Udemy</li>
+          <li><b>Java, C++ and PHP</b> Udemy</li>
+          <li><b>Essential C++ Programming</b> Udemy</li>
+        </ul>
+      </details>
+    </div>
+  </section>
+
+  <!-- Contact: the layers come back and snap together -->
+  <section class="contact" id="contact" data-scene="contact">
+    <div class="contact-text">
+      <h2>Need something built?</h2>
+      <p class="ask">Tell me what you need, in a line or two.</p>
+      <p><a class="btn" href="mailto:talhamirmohd@gmail.com?subject=I%20need%20something%20built">Write me an email</a></p>
+      <p class="email-row"><span>Or copy my address</span> <button class="email" type="button" data-copy="talhamirmohd@gmail.com">talhamirmohd@gmail.com</button><span class="copied" role="status"></span></p>
+    </div>
+    <div class="contact-pic"><button class="stack closed" type="button" aria-label="The same three layers, now in one piece. Press to pull them apart."></button></div>
+  </section>
+
+  <footer class="foot">
+    <span>Mir Mohammed Talha, Riyadh</span>
+    <a href="https://www.linkedin.com/in/mirmohdtalha/" target="_blank" rel="noopener">LinkedIn</a>
+    <a href="https://github.com/talhamirmd" target="_blank" rel="noopener">GitHub</a>
+  </footer>
+</main>
+
+<!-- ============ PROJECT: ROUTE PLANNER ============ -->
+<main class="page project" data-page="routes" style="--p:var(--routes)" hidden>
+  <header class="project-top">
+    <a class="back" href="#work" data-close="routes">Back to all work</a>
+    <h1>Delivery route planner</h1>
+    <div class="project-intro">
+      <p class="lead">Put the day's deliveries on the map. It works out which van takes which ones, and the quickest order to drive them.</p>
+      <p class="made-with">React, JavaScript, OpenStreetMap</p>
+    </div>
+  </header>
+  <!-- The planner itself. React draws it: see js/projects/routes.js -->
+  <div class="try" data-react="Routes"></div>
+  <section class="how">
+    <h2>How it works</h2>
+    <ol>
+      <li><h3>Real streets</h3><p>The map is made from OpenStreetMap: 18,845 crossings, and for every piece of street between them how long it is and how fast you can drive. One-way streets stay one-way.</p></li>
+      <li><h3>The quickest way</h3><p>From each stop it spreads out through the city, always carrying on from the crossing it can reach first. After a few milliseconds it knows the quickest way to everywhere. That is Dijkstra's method.</p></li>
+      <li><h3>The best order</h3><p>Nobody can try every order of twenty stops. So it starts with a simple plan and keeps making it better: move a stop, swap two, turn a part around. In <a href="tests/planner.html" target="_blank">253 small tests</a> it found the very best plan 250 times.</p></li>
+    </ol>
+  </section>
+  <a class="next" href="#invoices" style="--p:var(--invoices)"><span>Next project</span><b>Tax invoice maker</b></a>
+</main>
+
+<!-- ============ PROJECT: INVOICE MAKER ============ -->
+<main class="page project" data-page="invoices" style="--p:var(--invoices)" hidden>
+  <header class="project-top">
+    <a class="back" href="#work" data-close="invoices">Back to all work</a>
+    <h1>Tax invoice maker</h1>
+    <div class="project-intro">
+      <p class="lead">Fill in what you sold. It adds the VAT, writes the invoice in English and Arabic, and makes the QR code that Saudi rules ask for.</p>
+      <p class="made-with">React, JavaScript, QR codes from scratch</p>
+    </div>
+  </header>
+  <!-- The invoice itself. React draws it: see js/projects/invoices.js -->
+  <div class="try" data-react="Invoices"></div>
+  <section class="how">
+    <h2>How it works</h2>
+    <ol>
+      <li><h3>Whole halalas</h3><p>Computers are bad at decimals: they make 0.30000000000000004 out of 0.1 and 0.2. So every amount is counted in halalas, as a whole number, and only the VAT is rounded.</p></li>
+      <li><h3>Five facts in a code</h3><p>The seller, the VAT number, the time, the total and the VAT go into the QR code, byte for byte in the format of the tax authority. Point at a fact to see which squares hold it.</p></li>
+      <li><h3>A code that repairs itself</h3><p>More than a third of the code is spare. If some squares are wrong, the spare ones tell which, and what they should have been. That is why it survives some coffee.</p></li>
+    </ol>
+  </section>
+  <a class="next" href="#sales" style="--p:var(--sales)"><span>Next project</span><b>Sales dashboard</b></a>
+</main>
+
+<!-- ============ PROJECT: SALES DASHBOARD ============ -->
+<main class="page project" data-page="sales" style="--p:var(--sales)" hidden>
+  <header class="project-top">
+    <a class="back" href="#work" data-close="sales">Back to all work</a>
+    <h1>Sales dashboard</h1>
+    <div class="project-intro">
+      <p class="lead">Two years of receipts from six shops. Click a shop, a product or an hour, and everything else follows. It also looks three months ahead.</p>
+      <p class="made-with">React, JavaScript, SQL</p>
+    </div>
+  </header>
+  <!-- The dashboard itself. React draws it: see js/projects/sales.js -->
+  <div class="try" data-react="Sales"></div>
+  <section class="how">
+    <h2>How it works</h2>
+    <ol>
+      <li><h3>One walk through the list</h3><p>Every click goes through the receipts once and adds up all the charts on the way. That takes a few milliseconds, so it needs no server. The SQL underneath gives the same numbers from a database.</p></li>
+      <li><h3>It knows the calendar</h3><p>The forecast learns how much a Friday, Ramadan, Eid, payday or the weeks before school change the sales. It also knows when the next Ramadan starts.</p></li>
+      <li><h3>It checks itself</h3><p>It hides the last eight weeks, forecasts them, and compares that with what was really sold. The number you see next to the forecast is how far it was off.</p></li>
+    </ol>
+  </section>
+  <a class="next" href="#routes" style="--p:var(--routes)"><span>Next project</span><b>Delivery route planner</b></a>
+</main>
+
+<!-- ============ WITH AI ============ -->
+<main class="page project ai" data-page="ai" style="--p:var(--ai)" hidden>
+  <div class="ai-top">
+    <h1>Explore Riyadh</h1>
+    <!-- The photos, the map and the day out are a React part: see js/projects/explore.js. The places are in places.js -->
+    <div data-react="Explore"></div>
+  </div>
+  <section class="film-part">
+    <h2>Fly through Riyadh</h2>
+    <p class="lead">All twelve places in one flight. The camera goes in through a door, a window or the gap in a tower, and comes out at the next place.</p>
+    <!-- See js/projects/film.js -->
+    <div data-react="Film"></div>
+  </section>
+  <section class="ai-about">
+    <p>Opening times, tickets and access change, so check them before you go.</p>
+    <p>This page was built together with an AI assistant. The photos come from Wikimedia Commons and were made smaller. Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>.</p>
+  </section>
+  <a class="next" href="#work" style="--p:var(--routes)"><span>Seen enough?</span><b>Back to my work</b></a>
+</main>
+
+
+<!-- ============ PIECES THAT JAVASCRIPT COPIES INTO PLACE ============ -->
+
+<!-- The three layers: page, code, data -->
+<template id="stack-parts">
+  <span class="stack-in">
+    <svg class="stack-ground" viewBox="0 0 840 740"><path d="M51.600 540 242.400 702 700.400 550 510 388Z" fill="#15171c" opacity=".13"/></svg>
+    <svg class="stack-lines" viewBox="0 0 840 740"><path d="M25.600 178V494M674.400 188V504" stroke="#15171c" stroke-width="3" stroke-dasharray="1 9" stroke-linecap="round"/></svg>
+    <span class="layer layer-data"><span class="lift">
+      <svg class="edge" viewBox="0 0 700 350"><path d="M25.600 159.900 216.400 321.700v16L25.600 175.900Z" fill="var(--art)"/><path d="M216.400 321.700 674.400 170.100v16L216.400 337.700Z" fill="var(--main-2)"/></svg>
+      <span class="slab db"><em>MySQL</em><span class="db-row"><i>van</i><i>stop</i><i>time</i></span><span class="db-row"><i>1</i><i>Olaya Street</i><i>08:05</i></span><span class="db-row"><i>1</i><i>Al Urubah Road</i><i>08:20</i></span><span class="db-row"><i>2</i><i>Makkah Road</i><i>08:06</i></span></span>
+      <span class="tag">The part that remembers</span><svg class="tag-arrow" viewBox="0 0 840 350"><path d="M682 178h26"/><circle cx="680" cy="178" r="4"/></svg>
+    </span></span>
+    <span class="layer layer-code"><span class="lift">
+      <svg class="edge" viewBox="0 0 700 350"><path d="M25.600 159.900 216.400 321.700v16L25.600 175.900Z" fill="#4c515d"/><path d="M216.400 321.700 674.400 170.100v16L216.400 337.700Z" fill="#08090c"/></svg>
+      <span class="slab code"><em>views.py</em><u>def</u> <s>plan</s>(request):
+    stops = Stop.objects.<s>filter</s>(day=today())
+    vans  = <s>quickest_rounds</s>(stops, vans=3)
+    <u>return</u> <s>render</s>(request,
+        <q>"map.html"</q>,
+        {<q>"vans"</q>: vans})</span>
+      <span class="tag">The part that thinks</span><svg class="tag-arrow" viewBox="0 0 840 350"><path d="M682 178h26"/><circle cx="680" cy="178" r="4"/></svg>
+    </span></span>
+    <span class="layer layer-page"><span class="lift">
+      <svg class="edge" viewBox="0 0 700 350"><path d="M25.600 159.900 216.400 321.700v16L25.600 175.900Z" fill="#e2e3df"/><path d="M216.400 321.700 674.400 170.100v16L216.400 337.700Z" fill="#a9aca6"/></svg>
+      <span class="slab front"><img src="img/routes-map.webp" width="1280" height="853" alt=""></span>
+      <span class="tag tag-top">The part you see</span><svg class="tag-arrow" viewBox="0 0 840 350"><path d="M646 112 676 80h24"/><circle cx="645" cy="113" r="4"/></svg>
+    </span></span>
+  </span>
+</template>
+
+</body>
+</html>
